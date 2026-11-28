@@ -336,12 +336,14 @@
         '<section class="hm-hero"><div class="hm-copy"><p class="eyebrow">Free for every student</p><h1>Practise. Test. <em>Get placed.</em></h1>' +
           '<p class="hm-lead">For semester exams, GATE, SSC, PSU and placements, with every answer explained.</p>' +
           '<div class="hm-cta"><a class="btn" href="/practice" data-link>' + icon('practice') + ' Start practice</a><a class="btn ghost" href="/test" data-link>' + icon('test') + ' Take a test</a></div>' +
+          '<div class="hm-q"><label class="sb-s">' + icon('search') + '<input id="hq" class="in" type="search" placeholder="Search a subject, lab, exam, topic or keyword" autocomplete="off" aria-label="Search everything"></label><div class="hqr" id="hqr" hidden></div></div>' +
           '<p class="hm-pool">' + icon('check') + '<span>Every paper is prepared instantly from a pool of <b class="cnt-up" data-to="100000">1,00,000+</b> questions</span></p>' +
           '<p class="hm-pool hm-lang">🌐<span>Read questions in <b>your own language</b>: हिन्दी, मराठी, বাংলা, தமிழ், తెలుగు, ગુજરાતી and international languages, shown right below the English.</span></p></div>' +
           '<div class="hm-try card wr" id="wr" aria-label="Free warm-up questions"><p class="hm-try-h">' + icon('practice') + ' Free warm-up</p><div class="spinner"></div></div></section>' +
         continueCard() + readyHtml +
         '<section class="hm-doors">' + doors.map(function (d) {
           return '<a class="door card door-' + d[0] + '" href="' + d[3] + '" data-link><span class="door-i">' + icon(d[0], 'ic-lg') + '</span><b>' + d[1] + '</b><span class="muted">' + d[2] + '</span><span class="door-go">' + d[4] + ' ' + icon('chevron') + '</span></a>'; }).join('') + '</section>' +
+        homeShowcase(byId) +
         '<section class="hm-two">' +
           (today ? '<a class="card hm-today" href="/t/' + esc(today.slug) + '" data-link><p class="eyebrow">Today\'s test</p><h2>' + esc(today.title) + '</h2><p class="muted">' + esc(today.description || today.subject || '') + '</p><span class="tmeta">' + icon('test') + ' ' + esc((today.durations || []).join(' / ')) + ' min · counts on the leaderboard</span></a>' : '') +
           '<div class="card hm-board"><div class="spread"><h2>Top this month</h2><a href="/leaderboard" data-link>Full leaderboard ' + icon('chevron') + '</a></div>' +
@@ -362,6 +364,7 @@
       rpc('visitor_count').then(function (n) { var el = q('#hm-visits'); if (!el || !n) return; el.querySelector('span').textContent = Number(n).toLocaleString('en-IN'); el.hidden = false;
         if (profile && profile.is_admin) { el.classList.add('adm'); el.onclick = function () { go('/admin?tab=visitors'); }; el.title = 'Open footfall (admin)'; } }).catch(function () {});
       welcomeRound(q('#wr'), SAMPLES);
+      window.__cat = cat; if (exams.length) window._exl = exams; homeSearch();
       (function () {
         var el = q('.cnt-up'); if (!el) return; var seen = false; try { seen = sessionStorage.getItem('vkv-cnt') === '1'; sessionStorage.setItem('vkv-cnt', '1'); } catch (e) {}
         if (seen || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -476,6 +479,59 @@
     }).catch(function (e) { h('<div class="narrow card center"><p>' + esc(errMsg(e)) + '</p><button class="btn" onclick="location.reload()">Try again</button></div>'); });
   }
   function fmtNum(n) { return Number(n || 0).toLocaleString('en-IN'); }
+
+  /* ---------- Home showcase: a look at every part of the site, each opening its own page ---------- */
+  function homeShowcase(byId) {
+    var lab = '/img/lab/vernier-01-12p4.svg';
+    var cards = [
+      ['/practice?c=labs', '🧪', 140, 'Labs with real diagrams', 'Every first-year lab: experiments, apparatus, readings and viva. Read a vernier, spot the tool, name the joint.',
+        '<div class="mk mk-lab"><img src="' + lab + '" alt="Vernier calliper reading question" loading="lazy" width="300" height="80"><p>Read the vernier: what is the length?</p><div class="mk-o"><i>12.4 mm</i><i>12.6 mm</i><i>13.4 mm</i><i>11.4 mm</i></div></div>', 'Explore labs'],
+      ['/practice', '🌐', 200, 'Questions in your language', 'Read every question in Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati or an international language, right below the English.',
+        '<div class="mk mk-lang"><p><b>Which turbine suits a very high head and low discharge?</b></p><p class="mk-tr">हिन्दी · बहुत ऊँचे हेड और कम प्रवाह के लिए कौन-सा टरबाइन सबसे उपयुक्त है?</p><p class="mk-tr">Español · ¿Qué turbina es la más adecuada para una altura muy alta y bajo caudal?</p></div>', 'Try a question'],
+      ['/me', '📊', 265, 'Your progress dashboard', 'See unit-wise scores, weak topics, streaks and your rank, and know exactly what to practise next.',
+        '<div class="mk mk-dash"><div class="mk-bars">' + [['U1', 82], ['U2', 64], ['U3', 45], ['U4', 91], ['U5', 70]].map(function (b) { return '<span style="--v:' + b[1] + '%"><i></i><small>' + b[0] + '</small></span>'; }).join('') + '</div><div class="mk-ring"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r0"/><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r1" stroke-dasharray="74 100" transform="rotate(-90 21 21)"/></svg><b>74%</b><small>this week</small></div></div>', 'Open dashboard'],
+      ['/test', '⏱️', 10, 'Timed tests and leaderboard', 'Exam-style papers at the level you choose, from easy to tough, with explanations and a fair monthly rank.',
+        '<div class="mk mk-test"><div class="mk-tt"><span>⏱ 14:32</span><span>Q 7 / 20</span></div><div class="mk-pb"><i style="width:35%"></i></div><div class="mk-rk"><b>#12</b><span>Your rank this month</span></div></div>', 'Take a test'],
+      ['/resume', '📄', 35, 'ATS-ready resume builder', 'Build a clean resume that passes company screening software, and make a tailored copy for every job.',
+        '<div class="mk mk-cv"><b>Aarav Sharma</b><small>B.Tech Mechanical · 2026</small><i></i><span class="l w9"></span><span class="l w7"></span><small class="h">Skills</small><span class="chipx">SolidWorks</span><span class="chipx">GD&amp;T</span><span class="chipx">Python</span><small class="h">Projects</small><span class="l w8"></span><span class="l w6"></span></div>', 'Build my resume'],
+      ['/career', '🎯', 300, 'Job prep for any company', 'Choose a company and role: topics to master, software they ask for, and real interview questions with answers.',
+        '<div class="mk mk-job"><b>Design Engineer · Fresher</b><ul><li>✅ Machine Design: tier 1</li><li>✅ GD&amp;T and drawing</li><li>⬜ SolidWorks assembly</li><li>⬜ 12 interview questions</li></ul></div>', 'Plan for a job']
+    ];
+    var html = '<section class="hm-show"><div class="hm-sh"><p class="eyebrow">See what is inside</p><h2>One place for exams, labs, jobs and more</h2></div><div class="hm-sg">' + cards.map(function (c) {
+      return '<a class="card sc" href="' + c[0] + '" data-link style="--h:' + c[2] + '"><div class="sc-v">' + c[5] + '</div><div class="sc-t"><b>' + c[1] + ' ' + c[3] + '</b><span class="muted">' + c[4] + '</span><span class="sc-go">' + c[6] + ' ' + icon('chevron') + '</span></div></a>'; }).join('') + '</div></section>';
+    var fields = [
+      ['🧠 Reasoning, English & GK', ['LR', 'QA', 'VA', 'GKS', 'GSC', 'CA', 'GHI', 'GPO', 'GGE', 'GEC']],
+      ['🛠️ Engineering', ['TD', 'FM', 'HT', 'SOM', 'TOM', 'MD', 'MP', 'EM', 'CVC', 'EEC', 'ECC', 'CSF', 'INC']],
+      ['🧪 Labs', LABS],
+      ['🚗 Software, business & transport', ['CAD', 'ED', 'MVL', 'RTO']]
+    ];
+    html += '<section class="hm-fields"><div class="hm-sh"><p class="eyebrow">Subjects you can practise and test</p><h2>Pick any field</h2></div><div class="hm-fg">' + fields.map(function (f) {
+      var ch = f[1].filter(function (id) { return byId[id] && (byId[id].count || 0) >= READY; }).map(function (id) { var m = SM[id] || ['📘', byId[id].name]; return '<a class="chip" href="/p/' + id.toLowerCase() + '" data-link>' + m[0] + ' ' + esc(m[1]) + '</a>'; }).join('');
+      return ch ? '<div class="card hm-f"><h3>' + f[0] + '</h3><div class="chips">' + ch + '</div></div>' : ''; }).join('') +
+      '</div><p class="center"><a class="btn ghost" href="/practice" data-link>See all categories ' + icon('chevron') + '</a></p></section>';
+    return html;
+  }
+  function homeSearch() {
+    var inp = q('#hq'), box = q('#hqr'); if (!inp) return;
+    var tm, seq = 0, cat = window.__cat || [];
+    inp.addEventListener('input', function () {
+      var t = inp.value.trim(), tl = t.toLowerCase(); clearTimeout(tm);
+      if (t.length < 2) { box.innerHTML = ''; box.hidden = true; return; }
+      var subj = cat.filter(function (x) { return (x.count || 0) >= READY && ((SM[x.id] || [0, ''])[1] + ' ' + x.name).toLowerCase().indexOf(tl) >= 0; }).slice(0, 4).map(function (x) {
+        var m = SM[x.id] || ['📘', x.name]; return '<a href="/p/' + x.id.toLowerCase() + '" data-link><span>' + m[0] + '</span><b>' + esc(m[1]) + '</b><small>Subject</small></a>'; });
+      var ex = (window._exl || []).filter(function (e) { return (e.title + ' ' + (e.family || '')).toLowerCase().indexOf(tl) >= 0; }).slice(0, 3).map(function (e) {
+        return '<a href="/e/' + e.id + '" data-link><span>📋</span><b>' + esc(e.title) + '</b><small>Exam</small></a>'; });
+      box.innerHTML = subj.concat(ex).join('') || (t.length < 3 ? '<p class="muted small">Keep typing…</p>' : ''); box.hidden = false;
+      if (t.length < 3) return;
+      tm = setTimeout(function () { var my = ++seq; rpc('kw_search', { p_q: t }).then(function (r) { if (my !== seq) return;
+        var tp = (r || []).slice(0, 6).map(function (x) { var m = SM[x.s] || ['📘', x.sn]; return '<a href="/p/' + x.s.toLowerCase() + '/' + x.u + '/' + x.t + '" data-link><span>🎯</span><b>' + esc(x.tn) + '</b><small>' + esc(m[1]) + ' › Unit ' + x.u + '</small></a>'; });
+        box.innerHTML = subj.concat(ex, tp).join('') || '<p class="muted small">Nothing found for “' + esc(t) + '”. Try another word.</p>';
+        if ((r || []).length > 6) box.insertAdjacentHTML('beforeend', '<a class="hqr-all" href="/practice?q=' + encodeURIComponent(t) + '" data-link>See all ' + r.length + ' topics in Practice ›</a>');
+        track('home_search', { q: t, n: (r || []).length }); }).catch(function () {}); }, 300);
+    });
+    if (!window.__hqc) { window.__hqc = 1; document.addEventListener('click', function (e) { var b = document.getElementById('hqr'); if (b && !e.target.closest('.hm-q')) b.hidden = true; }); }
+  }
+
   function viewHomeClassic() {
     setNav('home'); loading();
     Promise.all([rpc('catalog').catch(function () { return []; }), rpc('list_tests').catch(function () { return []; }),
@@ -1377,10 +1433,11 @@
       var xp = exploreHtml(cat, r[2] && r[2].length ? r[2] : (window._exl || []), mode, bk, ck);
       if (ck) head = '';
       h('<div class="hub stack">' + crumbBar(crumbs) + (head ? '<div>' + head + '</div>' : '') + continueCard() +
-        '<label class="sb-s xq">' + icon('search') + '<input id="xq" class="in" type="search" placeholder="Search a subject, lab or exam" autocomplete="off" aria-label="Search"></label>' +
+        '<label class="sb-s xq">' + icon('search') + '<input id="xq" class="in" type="search" placeholder="Search a subject, lab, exam, topic or keyword" autocomplete="off" aria-label="Search"></label>' +
         '<div class="xw">' + xp + '</div>' + (bk || ck ? '' : mocks) +
         '<details class="grp xall"><summary><b>All subjects, units and topics</b><small>full list with search</small>' + icon('chevron', 'sj-c') + '</summary><div class="grp-b">' + sb.html + '</div></details></div>');
       sb.mount(); exploreSearch(); selBar();
+      var q0 = new URLSearchParams(location.search).get('q'), xq = q('#xq'); if (q0 && xq) { xq.value = q0; xq.dispatchEvent(new Event('input')); }
       var xt = q('.ex-tabs'); if (xt) xt.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b) return; xt.querySelectorAll('[data-x]').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); $view.querySelectorAll('[data-xp]').forEach(function (d) { d.hidden = d.getAttribute('data-xp') !== b.getAttribute('data-x'); }); };
     }).catch(function (e) { h('<div class="narrow card center"><p>' + esc(errMsg(e)) + '</p><button class="btn" onclick="location.reload()">Try again</button></div>'); });
   }
