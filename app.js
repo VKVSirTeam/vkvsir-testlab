@@ -965,7 +965,8 @@
         args = { p_subject: n.subj.id, p_unit: null, p_topic: null, p_sel: SEL.map(function (o) { var x = { s: o.s }; if (o.u) x.u = o.u; if (o.t) x.t = o.t; return x; }) };
       }
       var INV = qs0.get('inv') === '1';
-      var LVS = [['E', 'Easy', 'Basics first'], ['EM', 'Easy to moderate', 'Good start'], ['M', 'Moderate', 'Exam average'], ['MH', 'Moderate to tough', 'Push yourself'], ['H', 'Tough', 'Top-rank level'], ['X', 'Mix', 'Like a real paper']];
+      var LVS = [['E', 'Easy only', 'Basics first'], ['EM', 'Up to moderate', 'Easy + moderate'], ['M', 'Moderate only', 'Exam average'], ['MH', 'Up to tough', 'Easy to tough, harder'], ['H', 'Tough only', 'Top-rank level'], ['X', 'Mix', 'Like a real paper']];
+      var BAND = { E: ['E'], EM: ['E', 'M'], M: ['M'], MH: ['E', 'M', 'H'], H: ['H'], X: ['E', 'M', 'H'] };
       var lvl = 'EM'; try { lvl = localStorage.getItem('vkv-lvl') || 'EM'; } catch (e) {}
       var quizMode = new URLSearchParams(location.search).get('m') === 'quiz', hubName = quizMode ? 'Test' : 'Practice', hubUrl = quizMode ? '/test' : '/practice', qs = quizMode ? '?m=quiz' : '';
       var cr = [[hubName, hubUrl]];
@@ -1003,7 +1004,14 @@
       function segPick(id, cb) { var el = q(id); if (el) el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; cb(+b.getAttribute('data-d')); Array.prototype.forEach.call(el.children, function (c) { c.setAttribute('aria-pressed', c === b); }); }; }
       ['#pd', '#fd'].forEach(function (id) { var el = q(id); if (el) el.addEventListener('click', function (e) { var b = e.target.closest('.lk'); if (b) { e.stopImmediatePropagation(); var nt = el.nextElementSibling; if (nt && nt.classList.contains('lk-note')) { nt.classList.remove('pulse'); void nt.offsetWidth; nt.classList.add('pulse'); } } }, true); });
       segPick('#fd', function (d) { dur = d; }); segPick('#pd', function (d) { pdur = d; });
-      var lvEl = q('#lv'); if (lvEl) lvEl.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; lvl = b.getAttribute('data-l'); try { localStorage.setItem('vkv-lvl', lvl); } catch (x) {} Array.prototype.forEach.call(lvEl.children, function (c) { c.setAttribute('aria-pressed', c === b); }); };
+      var lvEl = q('#lv');
+      function lvPick(v) { lvl = v; if (lvEl) Array.prototype.forEach.call(lvEl.children, function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-l') === v); }); }
+      if (lvEl) rpc('level_counts', { p_subject: args.p_subject, p_unit: args.p_unit, p_topic: args.p_topic, p_sel: args.p_sel || null }).then(function (lc) {
+        Array.prototype.forEach.call(lvEl.children, function (b) { var k = b.getAttribute('data-l'), n0 = BAND[k].reduce(function (a, l) { return a + (lc[l] || 0); }, 0), off = n0 < 12;
+          b.disabled = off; b.classList.toggle('lk', off); if (off) b.title = 'Not enough questions at this level here'; });
+        var cur = lvEl.querySelector('[data-l="' + lvl + '"]'); if (cur && cur.disabled) lvPick(['EM', 'MH', 'X'].filter(function (k) { return !lvEl.querySelector('[data-l="' + k + '"]').disabled; })[0] || 'X');
+      }).catch(function () {});
+      if (lvEl) lvEl.onclick = function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; lvl = b.getAttribute('data-l'); try { localStorage.setItem('vkv-lvl', lvl); } catch (x) {} Array.prototype.forEach.call(lvEl.children, function (c) { c.setAttribute('aria-pressed', c === b); }); };
       function applyUnlock(u) {
         UL = u || UL;
         [['#pd', UL.pmax, function (d) { pdur = d; }, function () { return pdur; }], ['#fd', UL.qmax, function (d) { dur = d; }, function () { return dur; }]].forEach(function (x) {
