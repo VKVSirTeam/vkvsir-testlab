@@ -1,0 +1,20 @@
+  146373  ilh8bnzvm8Q  Automobile Engineering Full Course in Hindi | Lec 1 Introduction & Syllabus | RTU BTU | VKV Sir
+  135654  gPaBULgRRuM  Carpentry Tools Names and Uses with Pictures | Woodworking Hand Tools in Hindi | Workshop | VKV Sir
+   96033  rKfN3d3MP7o  Chassis Layout & Types of Chassis Frames in Hindi | Automobile Engineering Lec 2 | VKV Sir
+   48354  FOl2Ri2oa_Q  Seasoning of Timber | Air, Water, Kiln & Chemical Seasoning in Hindi | Workshop Practice | VKV Sir
+   44118  NrMQSkeu-3Y  Functions of Chassis Frame & Loads on Frame | Forward Control Layouts | Automobile Lec 3 | VKV Sir
+   42041  FwdusKvIhSU  Online College Fee by SBI, step by step process | college ki fees online kaise bhare | Hindi
+   33118  xRoIkQ7sClU  Single Plate vs Multi Plate Clutch | Working & Difference in Hindi | Automobile Lec 5 | VKV Sir
+   28507  GBHIBB08S3c  Materials Used in Automobiles & Unit 1 Revision | Automobile Engineering Lec 4 in Hindi | VKV Sir
+   22008  THeRzzkcors  Types of Brakes: Drum vs Disc Brake, Hydraulic & Band Brake in Hindi | Automobile Lec 8 | VKV Sir
+Traceback (most recent call last):
+  File "C:\Users\Vinod\Documents\vkvsir-testlab\youtube\yt.py", line 75, in <module>
+    if c == 'list': cmd_list(yt)
+                    ~~~~~~~~^^^^
+  File "C:\Users\Vinod\Documents\vkvsir-testlab\youtube\yt.py", line 49, in cmd_list
+    for v in out: print(f"{v['views']:>8}  {v['id']}  {v['title']}")
+                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 76-83: character maps to <undefined>

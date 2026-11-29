@@ -297,7 +297,7 @@
   function viewHome() {
     setNav('home'); loading();
     Promise.all([rpc('catalog').catch(function () { return []; }), rpc('list_tests').catch(function () { return []; }),
-      rpc('exam_list').catch(function () { return []; }), rpc('leaderboard_page', { p_days: 30, p_subject: null }).catch(function () { return null; })]).then(function (r) {
+      rpc('exam_list').catch(function () { return []; }), rpc('leaderboard_page', { p_days: 30, p_subject: null }).catch(function () { return null; }), rpc('leaderboard_page', { p_days: 365, p_subject: null }).catch(function () { return null; })]).then(function (r) {
       var cat = r[0] || [], tests = (r[1] || []).filter(function (t) { return t.slug !== 'daily'; }), exams = r[2] || [], lb = r[3] || { top: [] };
       var nQ = cat.reduce(function (a, x) { return a + (x.count || 0); }, 0), nS = cat.filter(function (x) { return (x.count || 0) >= READY; }).length;
       var fmtN = function (n) { return Number(n || 0).toLocaleString('en-IN'); };
@@ -322,7 +322,10 @@
       ];
       var si = 0; try { si = (+(sessionStorage.getItem('vkv-sample') || -1) + 1 + Math.floor(Math.random() * (SAMPLES.length - 1))) % SAMPLES.length; sessionStorage.setItem('vkv-sample', si); } catch (e) { si = Math.floor(Math.random() * SAMPLES.length); }
       var sample = SAMPLES[si];
-      var top5 = (lb.top || []).slice(0, 5);
+      var good = function (x) { return ((x && x.top) || []).filter(function (b) { return b.pct >= RANK_MIN; }); };
+      var top5 = good(lb), lbYear = false;
+      if (top5.length < 5 && good(r[4]).length > top5.length) { top5 = good(r[4]); lbYear = true; }
+      top5 = top5.slice(0, 5).map(function (b, i) { return Object.assign({}, b, { rank: i + 1 }); });
       var byId = {}; cat.forEach(function (x) { byId[x.id] = x; });
       var br = branchGet(), core = [], gen = [];
       SUBJ_GROUPS.forEach(function (g) { if (g[0] === 'apt' || g[0] === 'gk' || /general|gk|aptitude/i.test(g[1])) gen = gen.concat(g[2]); else if (br === 'all' ? BRANCH_KEYS.indexOf(g[0]) >= 0 : g[0] === br) core = core.concat(g[2]); });
@@ -348,10 +351,10 @@
         homeShowcase(byId) +
         '<section class="hm-two">' +
           (today ? '<a class="card hm-today" href="/t/' + esc(today.slug) + '" data-link><p class="eyebrow">Today\'s test</p><h2>' + esc(today.title) + '</h2><p class="muted">' + esc(today.description || today.subject || '') + '</p><span class="tmeta">' + icon('test') + ' ' + esc((today.durations || []).join(' / ')) + ' min · counts on the leaderboard</span><ul class="hm-tl"><li>📝 20 mixed questions, same for everyone</li><li>⏱️ One attempt, ranked by score and then time</li><li>💡 Answers with explanations right after</li><li>🏆 Your rank joins the monthly leaderboard</li></ul><span class="sc-go">Start today&rsquo;s test ' + icon('chevron') + '</span></a>' : '') +
-          '<div class="card hm-board"><div class="spread"><h2>Top this month</h2><a href="/leaderboard" data-link>Full leaderboard ' + icon('chevron') + '</a></div>' +
+          '<div class="card hm-board"><div class="spread"><h2>' + (lbYear ? 'Top this year' : 'Top this month') + '</h2><a href="/leaderboard" data-link>Full leaderboard ' + icon('chevron') + '</a></div>' +
             '<ol class="board">' + top5.map(function (b) { return '<li><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') +
               [0, 1, 2, 3, 4].slice(top5.length).map(function (i) { return '<li class="bd-open"><span class="bd-r">' + (i + 1) + '</span><span class="bd-n"><b>Your name here?</b><span class="bd-c">Take any test this month</span></span><span class="mono">–</span></li>'; }).join('') + '</ol>' +
-            '<p class="small muted hm-bn">Ranked by best score, then time · resets on the 1st of every month</p></div></section>' +
+            '<p class="small muted hm-bn">Ranked by best score, then time · ' + (lbYear ? 'this month&rsquo;s board appears once 5 students score ' + RANK_MIN + '%+' : 'resets on the 1st of every month') + '</p></div></section>' +
         examCatalogue(exams) +
         '<section class="hm-strip"><h2>Prepare for companies like</h2><div class="marq"><div class="marq-in">' + COMPANY_STRIP.concat(COMPANY_STRIP).map(function (c, i) { return '<a class="chip" href="/career?company=' + encodeURIComponent(c) + '" data-link' + (i >= COMPANY_STRIP.length ? ' aria-hidden="true" tabindex="-1"' : '') + '>' + esc(c) + '</a>'; }).join('') + '</div></div></section>' +
         '<section class="hm-how"><h2>How it works</h2><ol class="hm-steps">' +
