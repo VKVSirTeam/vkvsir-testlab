@@ -346,10 +346,11 @@
           return '<a class="door card door-' + d[0] + '" href="' + d[3] + '" data-link><span class="door-i">' + icon(d[0], 'ic-lg') + '</span><b>' + d[1] + '</b><span class="muted">' + d[2] + '</span><span class="door-go">' + d[4] + ' ' + icon('chevron') + '</span></a>'; }).join('') + '</section>' +
         homeShowcase(byId) +
         '<section class="hm-two">' +
-          (today ? '<a class="card hm-today" href="/t/' + esc(today.slug) + '" data-link><p class="eyebrow">Today\'s test</p><h2>' + esc(today.title) + '</h2><p class="muted">' + esc(today.description || today.subject || '') + '</p><span class="tmeta">' + icon('test') + ' ' + esc((today.durations || []).join(' / ')) + ' min · counts on the leaderboard</span></a>' : '') +
+          (today ? '<a class="card hm-today" href="/t/' + esc(today.slug) + '" data-link><p class="eyebrow">Today\'s test</p><h2>' + esc(today.title) + '</h2><p class="muted">' + esc(today.description || today.subject || '') + '</p><span class="tmeta">' + icon('test') + ' ' + esc((today.durations || []).join(' / ')) + ' min · counts on the leaderboard</span><ul class="hm-tl"><li>📝 20 mixed questions, same for everyone</li><li>⏱️ One attempt, ranked by score and then time</li><li>💡 Answers with explanations right after</li><li>🏆 Your rank joins the monthly leaderboard</li></ul><span class="sc-go">Start today&rsquo;s test ' + icon('chevron') + '</span></a>' : '') +
           '<div class="card hm-board"><div class="spread"><h2>Top this month</h2><a href="/leaderboard" data-link>Full leaderboard ' + icon('chevron') + '</a></div>' +
-            (top5.length ? '<ol class="board">' + top5.map(function (b) { return '<li><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') + '</ol>'
-              : '<p class="muted">Be the first: take any test this month to appear here.</p>') + '</div></section>' +
+            '<ol class="board">' + top5.map(function (b) { return '<li><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') +
+              [0, 1, 2, 3, 4].slice(top5.length).map(function (i) { return '<li class="bd-open"><span class="bd-r">' + (i + 1) + '</span><span class="bd-n"><b>Your name here?</b><span class="bd-c">Take any test this month</span></span><span class="mono">–</span></li>'; }).join('') + '</ol>' +
+            '<p class="small muted hm-bn">Ranked by best score, then time · resets on the 1st of every month</p></div></section>' +
         examCatalogue(exams) +
         '<section class="hm-strip"><h2>Prepare for companies like</h2><div class="marq"><div class="marq-in">' + COMPANY_STRIP.concat(COMPANY_STRIP).map(function (c, i) { return '<a class="chip" href="/career?company=' + encodeURIComponent(c) + '" data-link' + (i >= COMPANY_STRIP.length ? ' aria-hidden="true" tabindex="-1"' : '') + '>' + esc(c) + '</a>'; }).join('') + '</div></div></section>' +
         '<section class="hm-how"><h2>How it works</h2><ol class="hm-steps">' +
@@ -489,30 +490,29 @@
       ['/practice?c=labs', '🧪', 140, 'Labs with real diagrams', 'Every first-year lab: experiments, apparatus, readings and viva. Read a vernier, spot the tool, name the joint.',
         '<div class="mk mk-lab"><img src="' + lab + '" alt="Vernier calliper reading question" loading="lazy" width="300" height="80"><p>Read the vernier: what is the length?</p><div class="mk-o"><i>12.4 mm</i><i>12.6 mm</i><i>13.4 mm</i><i>11.4 mm</i></div></div>', 'Explore labs'],
       ['/practice', '🌐', 200, 'Questions in your language', 'Read every question in Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati or an international language, right below the English.',
-        '<div class="mk mk-lang"><p><b>Which planet is known as the Red Planet?</b> <small>· GK · SSC</small></p><p class="mk-tr">हिन्दी · किस ग्रह को लाल ग्रह कहा जाता है?</p><p class="mk-tr">Français · Quelle planète est appelée la planète rouge ?</p></div>', 'Try a question'],
+        '<div class="mk mk-lang"><p><b>Which planet is known as the Red Planet?</b> <small>· GK · SSC</small></p><p class="mk-tr">हिन्दी · किस ग्रह को लाल ग्रह कहा जाता है?</p><p class="mk-tr">Français · Quelle planète est appelée la planète rouge ?</p><div class="mk-o"><i>Venus</i><i>Mars ✓</i><i>Jupiter</i><i>Saturn</i></div></div>', 'Try a question'],
       ['/me', '📊', 265, 'Your progress dashboard', 'See unit-wise scores, weak topics, streaks and your rank, and know exactly what to practise next.',
         '<div class="mk mk-dash"><div class="mk-bars">' + [['Quant', 82], ['Reason', 64], ['English', 45], ['GK', 91], ['Core', 70]].map(function (b) { return '<span style="--v:' + b[1] + '%"><i></i><small>' + b[0] + '</small></span>'; }).join('') + '</div><div class="mk-ring"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r0"/><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r1" stroke-dasharray="74 100" transform="rotate(-90 21 21)"/></svg><b>74%</b><small>this week</small></div></div>', 'Open dashboard'],
       ['/test', '⏱️', 10, 'Timed tests and leaderboard', 'Exam-style papers at the level you choose, from easy to tough, with explanations and a fair monthly rank.',
-        '<div class="mk mk-test"><div class="mk-tt"><span>⏱ 14:32 · SSC CGL mock</span><span>Q 7 / 25</span></div><div class="mk-pb"><i style="width:35%"></i></div><div class="mk-rk"><b>#12</b><span>Your rank this month</span></div></div>', 'Take a test'],
+        '<div class="mk mk-test"><div class="mk-tt"><span>⏱ 14:32 · SSC CGL mock</span><span>Q 7 / 25</span></div><div class="mk-pb"><i style="width:35%"></i></div><ol class="mk-lb"><li><span>🥇 Priya S.</span><b>96%</b></li><li><span>🥈 Arjun K.</span><b>94%</b></li><li><span>🥉 Neha R.</span><b>91%</b></li></ol><div class="mk-rk"><b>#12</b><span>Your rank this month</span></div></div>', 'Take a test'],
       ['/resume', '📄', 35, 'ATS-ready resume builder', 'Build a clean resume that passes company screening software, and make a tailored copy for every job.',
         '<div class="mk mk-cv"><b>Sample Resume</b><small>B.Tech Computer Science · 2026</small><i></i><span class="l w9"></span><span class="l w7"></span><small class="h">Skills</small><span class="chipx">Python</span><span class="chipx">SQL</span><span class="chipx">Excel</span><small class="h">Projects</small><span class="l w8"></span><span class="l w6"></span></div>', 'Build my resume'],
       ['/career', '🎯', 300, 'Job prep for any company', 'Banks, IT, core engineering or government jobs: choose a company and role to see topics, software and interview questions.',
-        '<div class="mk mk-job"><b>Data Analyst · Fresher</b><ul><li>✅ Aptitude &amp; reasoning: tier 1</li><li>✅ SQL and Excel</li><li>⬜ Power BI dashboard</li><li>⬜ 12 interview questions</li></ul></div>', 'Plan for a job']
+        '<div class="mk mk-job"><b>Data Analyst · Fresher</b><ul><li>✅ Aptitude &amp; reasoning: tier 1</li><li>✅ SQL and Excel</li><li>✅ ATS resume ready</li><li>⬜ Power BI dashboard</li><li>⬜ 12 interview questions</li><li>⬜ Mock interview</li></ul></div>', 'Plan for a job']
     ];
     var html = '<section class="hm-show"><div class="hm-sh"><p class="eyebrow">See what is inside</p><h2>One place for exams, labs, jobs and more</h2></div><div class="hm-sg">' + cards.map(function (c) {
       return '<a class="card sc" href="' + c[0] + '" data-link style="--h:' + c[2] + '"><div class="sc-v">' + c[5] + '</div><div class="sc-t"><b>' + c[1] + ' ' + c[3] + '</b><span class="muted">' + c[4] + '</span><span class="sc-go">' + c[6] + ' ' + icon('chevron') + '</span></div></a>'; }).join('') + '</div></section>';
+    var P = function (id, e, t) { return ['/p/' + id, e, t]; }, E = function (id, t) { return ['/e/' + id, '📋', t]; };
     var fields = [
-      ['🧠 Reasoning & English', ['LR', 'QA', 'VA']],
-      ['🌍 GK, science & India', ['GKS', 'GSC', 'CA', 'GHI', 'GPO', 'GGE', 'GEC']],
-      ['🛠️ Engineering: all branches', ['CSF', 'EEC', 'ECC', 'CVC', 'INC', 'EM', 'TD', 'FM', 'SOM', 'MP', 'TOM', 'MD', 'HT']],
-      ['🧪 First-year labs', LABS],
-      ['📝 Govt job exams', [], [['ssc-cgl', 'SSC CGL'], ['ssc-chsl', 'SSC CHSL'], ['ssc-mts', 'SSC MTS'], ['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['bank-po', 'Bank PO'], ['bank-clerk', 'Bank Clerk'], ['state-police', 'State Police'], ['state-psc-pre', 'State PSC']]],
-      ['🚗 Software, business & transport', ['CAD', 'ED', 'MVL', 'RTO']]
+      ['🧠 Aptitude, reasoning & English', [P('lr', '🧩', 'Reasoning'), P('qa', '🔢', 'Quant aptitude'), P('va', '📖', 'English'), P('lr/2', '🔐', 'Coding'), P('lr/3', '👪', 'Blood relations'), P('lr/5', '⭕', 'Syllogism'), P('qa/2', '💯', 'Percentages'), P('qa/7', '⏳', 'Time and work'), P('va/2', '✏️', 'Grammar'), P('va/3', '💬', 'Idioms')]],
+      ['🌍 GK, science & India', [P('gks', '🌐', 'Static GK'), P('gsc', '🔬', 'Science'), P('ca', '📰', 'Current affairs'), P('ghi', '🏺', 'History'), P('gpo', '⚖️', 'Polity'), P('gge', '🗺️', 'Geography'), P('gec', '💰', 'Economy'), P('gsc/4', '💻', 'Computers'), P('gks/2', '📅', 'Important days'), P('gks/1', '📚', 'Books, authors')]],
+      ['🛠️ Engineering: all branches', [P('csf', '💻', 'CS basics'), P('eec', '⚡', 'Electrical'), P('ecc', '📡', 'Electronics'), P('cvc', '🏗️', 'Civil'), P('inc', '🎛️', 'Instrumentation'), P('em', '∑', 'Engg. maths'), P('td', '🔥', 'Thermal'), P('fm', '💧', 'Fluid mechanics'), P('md', '⚙️', 'M/c design'), P('mp', '🏭', 'Manufacturing')]],
+      ['🧪 First-year labs', [P('lph', '🔭', 'Physics lab'), P('lch', '⚗️', 'Chemistry lab'), P('lcp', '⌨️', 'C programming'), P('lws', '🔨', 'Workshop'), P('lee', '🔌', 'Electrical lab'), P('lce', '🧱', 'Civil lab'), P('leg', '📐', 'Engg. graphics'), P('lmd', '🔩', 'M/c drawing'), P('llg', '🗣️', 'Language lab'), P('lhv', '🤝', 'Human values')]],
+      ['📝 Govt job exams', [E('ssc-cgl', 'SSC CGL'), E('ssc-chsl', 'SSC CHSL'), E('ssc-gd', 'SSC GD'), E('rrb-ntpc', 'RRB NTPC'), E('rrb-group-d', 'RRB Group D'), E('bank-po', 'Bank PO'), E('bank-clerk', 'Bank Clerk'), E('ctet', 'CTET'), E('state-police', 'State Police'), E('upsc-cse', 'UPSC Prelims')]],
+      ['🚗 Auto, design & business', [P('ae', '🚗', 'Automobile'), P('ice', '🛢️', 'IC engines'), P('mvl', '🚦', 'MV laws'), P('rto', '🪪', 'RTO / MVI'), P('cad', '🖥️', 'CAD software'), P('met', '📏', 'Metrology'), P('ie', '📈', 'Industrial'), P('ed', '💡', 'Startups'), P('mec', '🔧', 'Mech core'), P('ht', '🌡️', 'Heat transfer')]]
     ];
     html += '<section class="hm-fields"><div class="hm-sh"><p class="eyebrow">Subjects you can practise and test</p><h2>Pick any field</h2></div><div class="hm-fg">' + fields.map(function (f) {
-      var ch = f[1].filter(function (id) { return byId[id] && (byId[id].count || 0) >= READY; }).map(function (id) { var m = SM[id] || ['📘', byId[id].name]; return '<a class="chip" href="/p/' + id.toLowerCase() + '" data-link>' + m[0] + ' ' + esc(m[1]) + '</a>'; }).join('') +
-        (f[2] || []).map(function (e) { return '<a class="chip" href="/e/' + e[0] + '" data-link>📋 ' + esc(e[1]) + '</a>'; }).join('');
-      return ch ? '<div class="card hm-f"><h3>' + f[0] + '</h3><div class="chips">' + ch + '</div></div>' : ''; }).join('') +
+      return '<div class="card hm-f"><h3>' + f[0] + '</h3><div class="hm-ch">' + f[1].map(function (c) { return '<a class="chip" href="' + c[0] + '" data-link title="' + esc(c[2]) + '"><span>' + c[1] + '</span>' + esc(c[2]) + '</a>'; }).join('') + '</div></div>'; }).join('') +
       '</div><p class="center"><a class="btn ghost" href="/practice" data-link>See all categories ' + icon('chevron') + '</a></p></section>';
     return html;
   }
@@ -520,16 +520,16 @@
   var EXAM_CAT = [
     ['N', '📝', 30, 'SSC exams', [['ssc-cgl', 'SSC CGL'], ['ssc-chsl', 'SSC CHSL'], ['ssc-mts', 'SSC MTS'], ['ssc-gd', 'SSC GD Constable'], ['ssc-cpo', 'SSC CPO (SI)'], ['ssc-steno', 'SSC Stenographer'], ['ssc-selection-post', 'SSC Selection Post'], [0, 'SSC JHT']]],
     ['N', '🏦', 210, 'Banking & insurance', [['bank-po', 'Bank PO (SBI / IBPS)'], ['bank-clerk', 'Bank Clerk (SBI / IBPS)'], ['ibps-rrb', 'IBPS RRB'], [0, 'RBI Grade B'], ['rbi-assistant', 'RBI Assistant'], ['lic-aao', 'LIC AAO / ADO'], [0, 'NABARD Grade A'], [0, 'SEBI Grade A']]],
-    ['N', '🚆', 0, 'Railways', [['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['rrb-alp', 'RRB ALP'], ['rpf', 'RPF Constable & SI'], ['rrb-alp', 'RRB Technician'], [0, 'Metro Rail exams']]],
-    ['N', '🏛️', 265, 'UPSC & State PSC', [['state-psc-pre', 'State PSC Prelims'], ['state-subordinate', 'State Subordinate'], ['upsc-cse', 'UPSC Civil Services'], ['upsc-capf', 'UPSC CAPF'], [0, 'UPSC EPFO'], ['state-psc-pre', 'RPSC / UPPSC / BPSC / MPPSC']]],
-    ['N', '🎖️', 120, 'Defence & police', [['state-police', 'State Police Constable & SI'], [0, 'NDA'], ['cds', 'CDS'], ['afcat', 'AFCAT'], ['agniveer', 'Agniveer'], ['territorial-army', 'Territorial Army']]],
+    ['N', '🚆', 0, 'Railways', [['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['rrb-alp', 'RRB ALP'], ['rpf', 'RPF Constable & SI'], ['rrb-alp', 'RRB Technician'], ['rrb-je-me', 'RRB JE'], [0, 'Metro Rail exams'], [0, 'RRB Ministerial']]],
+    ['N', '🏛️', 265, 'UPSC & State PSC', [['state-psc-pre', 'State PSC Prelims'], ['state-subordinate', 'State Subordinate'], ['upsc-cse', 'UPSC Civil Services'], ['upsc-capf', 'UPSC CAPF'], [0, 'UPSC EPFO'], ['state-psc-pre', 'RPSC / UPPSC / BPSC / MPPSC'], [0, 'UPSC CSE Mains'], [0, 'State PSC Mains']]],
+    ['N', '🎖️', 120, 'Defence & police', [['state-police', 'State Police Constable & SI'], [0, 'NDA'], ['cds', 'CDS'], ['afcat', 'AFCAT'], ['agniveer', 'Agniveer'], ['territorial-army', 'Territorial Army'], [0, 'Navy SSR / MR'], [0, 'Air Force Group X / Y']]],
     ['N', '🍎', 330, 'Teaching & entrance', [['ctet', 'CTET'], ['state-tet', 'State TET'], ['kvs-nvs', 'KVS / NVS'], ['dsssb', 'DSSSB'], [0, 'UGC NET (Paper 1)'], ['cuet-gt', 'CUET (General Test)'], [0, 'CLAT'], ['ipmat', 'IPMAT']]],
     ['T', '🎓', 225, 'GATE (all branches)', [['gate-me', 'GATE Mechanical'], ['gate-ce', 'GATE Civil'], ['gate-ee', 'GATE Electrical'], ['gate-ec', 'GATE Electronics'], ['gate-cs', 'GATE CS & IT'], ['gate-in', 'GATE Instrumentation'], ['gate-pi', 'GATE Production'], [0, 'GATE Chemical']]],
-    ['T', '🏗️', 35, 'ESE, PSU & Junior Engineer', [['ese-me', 'ESE / IES Mechanical'], ['ssc-je-me', 'SSC JE Mechanical'], ['ssc-je-ce', 'SSC JE Civil'], ['ssc-je-ee', 'SSC JE Electrical'], ['rrb-je-me', 'RRB JE'], ['jen-me', 'State JEN'], ['state-ae-me', 'State AE'], ['psu-gate-me', 'NTPC / BHEL / ONGC / IOCL / GAIL'], ['psu-own-me', 'SAIL / Coal India / PowerGrid']]],
-    ['T', '🚀', 250, 'Space, defence & research', [['space-defence-ta-me', 'ISRO / DRDO technical'], ['sci-eng-me', 'Scientist / Engineer'], ['barc-oces', 'BARC OCES'], ['npcil-me', 'NPCIL'], ['hal-bel-me', 'HAL / BEL']]],
-    ['T', '🔧', 25, 'ITI, diploma & transport', [['iti-apprentice-me', 'ITI / Apprentice'], ['rto-mvi', 'RTO / MVI'], ['polytechnic-entrance', 'Polytechnic entrance'], ['diploma-me', 'Diploma semester exams'], ['ncvt-me', 'NCVT trade tests']]],
+    ['T', '🏗️', 35, 'ESE, PSU & Junior Engineer', [['ese-me', 'ESE / IES Mechanical'], ['ssc-je-me', 'SSC JE Mechanical'], ['ssc-je-ce', 'SSC JE Civil'], ['ssc-je-ee', 'SSC JE Electrical'], ['jen-me', 'State JEN'], ['state-ae-me', 'State AE'], ['psu-gate-me', 'NTPC / BHEL / ONGC / IOCL / GAIL'], ['psu-own-me', 'SAIL / Coal India / PowerGrid']]],
+    ['T', '🚀', 250, 'Space, defence & research', [['space-defence-ta-me', 'ISRO / DRDO technical'], ['sci-eng-me', 'Scientist / Engineer'], ['barc-oces', 'BARC OCES'], ['npcil-me', 'NPCIL'], ['hal-bel-me', 'HAL / BEL'], [0, 'DRDO CEPTAM'], [0, 'ISRO (other branches)'], [0, 'ECIL / BDL']]],
+    ['T', '🔧', 25, 'ITI, diploma & transport', [['iti-apprentice-me', 'ITI / Apprentice'], ['rto-mvi', 'RTO / MVI'], ['polytechnic-entrance', 'Polytechnic entrance'], ['diploma-me', 'Diploma semester exams'], ['ncvt-me', 'NCVT trade tests'], [0, 'Railway apprentice'], [0, 'ITI Electrician trade'], [0, 'ITI Welder trade']]],
     ['T', '📚', 280, 'B.Tech university syllabus', [['btech-common', 'First year (all branches)'], ['btech-labs', 'First-year labs'], ['btech-me', 'Mechanical'], ['btech-ce', 'Civil'], ['btech-ee', 'Electrical'], ['btech-ec', 'Electronics'], ['btech-cs', 'Computer Science'], ['btech-in', 'Instrumentation']]],
-    ['T', '💼', 185, 'Campus placement', [['placement-it', 'IT companies (aptitude + coding)'], ['placement-core-me', 'Core engineering companies'], ['placement-bank', 'Bank & finance companies'], ['placement-consult', 'Consulting & analytics']]]
+    ['T', '💼', 185, 'Campus placement', [['placement-it', 'IT companies (aptitude + coding)'], ['placement-core-me', 'Core engineering companies'], ['placement-bank', 'Bank & finance companies'], ['placement-consult', 'Consulting & analytics'], [0, 'Product companies (coding)'], [0, 'Core electrical & electronics'], [0, 'Core civil & construction'], [0, 'PSU campus drives']]]
   ];
   function examCatalogue(exams) {
     var live = {}; (exams || []).forEach(function (e) { live[e.id] = e; });
@@ -540,9 +540,10 @@
       }).join('') + '</ul></div>';
     }
     return '<section class="hm-ex"><div class="hm-sh"><p class="eyebrow">Exams covered</p><h2>Government, banking, engineering and campus exams</h2><p class="muted">Open an exam for its full syllabus, section by section. More exams, syllabi and previous papers are being added every week.</p></div>' +
-      '<div class="ex-tabs2" role="tablist"><button type="button" role="tab" data-x="N" aria-selected="true">📝 Non-technical</button><button type="button" role="tab" data-x="T" aria-selected="false">🛠️ Engineering &amp; technical</button></div>' +
-      '<div class="ec-g" data-xp="N">' + EXAM_CAT.filter(function (f) { return f[0] === 'N'; }).map(card).join('') + '</div>' +
-      '<div class="ec-g" data-xp="T" hidden>' + EXAM_CAT.filter(function (f) { return f[0] === 'T'; }).map(card).join('') + '</div>' +
+      '<h3 class="ec-gh">📝 Non-technical exams</h3>' +
+      '<div class="ec-g">' + EXAM_CAT.filter(function (f) { return f[0] === 'N'; }).map(card).join('') + '</div>' +
+      '<h3 class="ec-gh">🛠️ Engineering &amp; technical exams</h3>' +
+      '<div class="ec-g">' + EXAM_CAT.filter(function (f) { return f[0] === 'T'; }).map(card).join('') + '</div>' +
       '<p class="center"><a class="btn ghost" href="/exams?k=competitive" data-link>See all exams ' + icon('chevron') + '</a></p></section>';
   }
 

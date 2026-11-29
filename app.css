@@ -2124,3 +2124,18 @@ body.has-selbar .hub{padding-bottom:84px}
 :root[data-theme="dark"] .ec-i{background:#0F1730}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ec-h{background:hsl(var(--h) 35% 18%)}:root:not([data-theme="light"]) .ec-i{background:#0F1730}}
 .seo{max-width:900px;margin:0 auto;padding:16px;line-height:1.6}.seo h1{font-size:1.6rem}.seo ul{columns:2 260px}.seo-nav{margin-top:20px;font-size:.9rem}
+
+/* home: stacked exam groups, balanced field cards */
+.ec-gh{margin:22px 0 12px;font-size:1.1rem}
+.hm-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hm-ch .chip{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;justify-content:flex-start}
+.hm-ch .chip span{flex:none}
+.hm-fg,.hm-sg,.ec-g{align-items:stretch}.hm-f,.ec{height:100%}
+.mk-lb{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}.mk-lb li{display:flex;justify-content:space-between;padding:3px 6px;border-radius:6px;background:#f1f5f9}
+.hm-ch{gap:7px}.hm-ch .chip{font-size:13px;padding:6px 9px;gap:5px}
+.sc-v{height:240px;min-height:0}
+@media (max-width:600px){.sc-v{height:auto;min-height:150px}}
+.hm-tl{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;font-size:.92rem}.hm-today{display:flex;flex-direction:column}.hm-today .sc-go{margin-top:auto}
+.board .bd-open{opacity:.55}.hm-bn{margin:10px 0 0}.hm-board{display:flex;flex-direction:column}.hm-bn{margin-top:auto;padding-top:10px}
+.hm-ch .chip{font-size:12.5px;padding:6px 7px;gap:4px}
+@media (max-width:600px){.hm-f{padding:14px}.hm-ch{gap:6px}.hm-ch .chip{font-size:12px;padding:5px 6px;gap:3px;border-radius:10px}}
