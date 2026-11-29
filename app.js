@@ -228,6 +228,7 @@
     if (p === '/admin/iq-reports') return viewIqReportsAdmin();
     if (p === '/drill') return viewDrill();
     if (p === '/exams') return viewExams();
+    if (p === '/finder' || p === '/career-finder') return viewFinder();
     if (p === '/leaderboard') return viewLeaderboard();
     if (p === '/practice') return viewHub('practice');
     if (p === '/test' || p === '/tests') return viewHub('test');
@@ -544,7 +545,7 @@
       '<div class="ec-g">' + EXAM_CAT.filter(function (f) { return f[0] === 'N'; }).map(card).join('') + '</div>' +
       '<h3 class="ec-gh">🛠️ Engineering &amp; technical exams</h3>' +
       '<div class="ec-g">' + EXAM_CAT.filter(function (f) { return f[0] === 'T'; }).map(card).join('') + '</div>' +
-      '<p class="center"><a class="btn ghost" href="/exams?k=competitive" data-link>See all exams ' + icon('chevron') + '</a></p></section>';
+      '<p class="center"><a class="btn" href="/finder" data-link>🧭 Which exams suit me? ' + icon('chevron') + '</a> <a class="btn ghost" href="/exams?k=competitive" data-link>See all exams ' + icon('chevron') + '</a></p></section>';
   }
 
   function homeSearch() {
@@ -1707,6 +1708,107 @@
 
   /* ---------- career / job preparation planner ---------- */
   var jpOpts = null;
+  /* ---------- career finder: which exams suit me ---------- */
+  var FD_QUAL = [['10th', '10th pass / in class 11–12'], ['12th', '12th pass / in college'], ['iti', 'ITI'], ['diploma', 'Diploma (engineering)'], ['grad', 'Graduate: BA, B.Com, B.Sc, BBA, BCA…'], ['grad-engg', 'Graduate: B.Tech / B.E.'], ['pg', 'Post-graduate']];
+  var FD_STREAM = [['any', 'Arts / humanities'], ['commerce', 'Commerce'], ['science', 'Science (PCM / PCB)'], ['me', 'Mechanical / Automobile / Production'], ['ce', 'Civil'], ['ee', 'Electrical'], ['ec', 'Electronics'], ['cs', 'Computer Science / IT'], ['in', 'Instrumentation']];
+  var FD_APT = [['quant', 'Maths and quant'], ['reasoning', 'Reasoning and puzzles'], ['english', 'English'], ['gk', 'GK and current affairs'], ['technical', 'Core subject of my branch'], ['computer', 'Computers and coding'], ['physical', 'Physical fitness'], ['pedagogy', 'Teaching and working with children']];
+  var FD_SECT = [['central', 'Central govt (SSC, UPSC)'], ['state', 'State govt'], ['railways', 'Railways'], ['bank', 'Banks and insurance'], ['defence-police', 'Defence and police'], ['psu', 'PSU, ISRO, DRDO'], ['teaching', 'Teaching'], ['private', 'Private jobs'], ['entrance', 'Higher studies']];
+  var FD_ENGG = ['me', 'ce', 'ee', 'ec', 'cs', 'in', 'pi', 'au'];
+  function fdHas(q, need) {
+    var ok = { '10th': ['10th', '12th', 'iti', 'diploma', 'grad', 'grad-engg', 'pg'], iti: ['iti', 'diploma', 'grad-engg'], '12th': ['12th', 'diploma', 'grad', 'grad-engg', 'pg'], diploma: ['diploma', 'grad-engg'], grad: ['grad', 'grad-engg', 'pg'], 'grad-engg': ['grad-engg'], pg: ['pg'] };
+    return (ok[need] || [need]).indexOf(q) >= 0;
+  }
+  function fdStream(tags, me) {
+    var s = tags.streams || ['any'];
+    if (s.indexOf('any') >= 0) return true;
+    return s.some(function (x) {
+      if (x === me.stream) return true;
+      if (x === 'engg') return FD_ENGG.indexOf(me.stream) >= 0;
+      if (x === 'science') return me.stream === 'science' || FD_ENGG.indexOf(me.stream) >= 0;
+      if (x === 'iti') return me.qual === 'iti' || me.qual === 'diploma';
+      if (x === 'diploma') return me.qual === 'diploma';
+      if (x === 'au' || x === 'pi') return me.stream === 'me';
+      return false;
+    });
+  }
+  function fdName(k) { var a = FD_APT.filter(function (x) { return x[0] === k; })[0]; return a ? a[1].toLowerCase() : k; }
+  function fdEval(e, p, me) {
+    var t = p.tags || {}, why = [], warn = [];
+    var hi = ['diploma', 'grad', 'grad-engg', 'pg'].indexOf(me.qual) >= 0;
+    if (t.sector === 'university') return null;
+    if (hi && (t.sector === 'apprentice' || (t.sector === 'entrance' && ['10th', '12th'].indexOf(t.min_qual) >= 0))) return null;
+    var cur = me.status === 'studying' ? me.prev : me.qual;
+    var now = fdHas(cur, t.min_qual) || (me.status === 'final' && t.final_year && fdHas(me.qual, t.min_qual));
+    var later = !now && fdHas(me.qual, t.min_qual);
+    if (!now && !later) return null;
+    if (!fdStream(t, me)) return null;
+    var relax = { gen: 0, obc: 3, scst: 5, pwbd: 10 }[me.cat] || 0, age = +me.age || 0;
+    if (age && t.age && age < t.age[0]) { later = true; warn.push('you can apply from age ' + t.age[0]); }
+    if (age && t.age && t.age[1] < 99 && age > t.age[1] + relax) return null;
+    var apt = t.apt || {}, num = 0, den = 0;
+    Object.keys(apt).forEach(function (k) {
+      var need = apt[k] || 0; if (!need) return;
+      var r = me.apt[k] == null ? 1 : me.apt[k]; num += need * r; den += need * 3;
+      if (need >= 3 && r >= 2) why.push('needs strong ' + fdName(k) + ': your strength');
+      if (need >= 2 && r === 0) warn.push('needs ' + fdName(k) + ': start working on it');
+    });
+    var fit = den ? Math.round(num / den * 100) : 50;
+    if (me.sect.length && me.sect.indexOf(t.sector) >= 0) { fit = Math.min(100, fit + 10); why.unshift('matches a sector you like'); }
+    if (t.physical === true && (me.apt.physical || 0) <= 1) warn.push('has a physical test: start training early');
+    if (t.age && t.age[1] < 99 && age > t.age[1]) why.push('age fits only with ' + me.cat.toUpperCase() + ' relaxation');
+    return { e: e, p: p, fit: fit, later: later, why: why.slice(0, 3), warn: warn.slice(0, 3) };
+  }
+  function viewFinder() {
+    setNav('exams'); loading();
+    Promise.all([rpc('exam_profiles'), rpc('exam_list').catch(function () { return []; })]).then(function (r) {
+      var prof = r[0] || {}, list = r[1] || [], me = {};
+      try { me = JSON.parse(localStorage.getItem('vkv-finder') || '{}') || {}; } catch (e) {}
+      me.apt = me.apt || {}; me.sect = me.sect || [];
+      function sel(id, opts, v) { return '<select class="in" id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+      var lv = ['Weak', 'Average', 'Good', 'Strong'];
+      h(crumbBar([['Home', '/'], ['Exams', '/exams'], ['Career finder', '']]) +
+        '<section class="hero"><p class="eyebrow">Career finder</p><h1>Which exams suit <em>you</em>?</h1><p class="muted" style="max-width:700px">Tell us your education, stream, age and strengths. We match you with exams you can apply for now or after your current course, and show why each one fits.</p></section>' +
+        '<div class="card stack fd-form">' +
+          '<div class="fd-g">' +
+            '<div><label class="f" for="fq">Highest qualification (or the one you are studying for)</label>' + sel('fq', FD_QUAL, me.qual || '12th') + '</div>' +
+            '<div><label class="f" for="fs">Status</label>' + sel('fs', [['done', 'Completed'], ['final', 'In final year'], ['studying', 'Studying (not final year)']], me.status || 'done') + '</div>' +
+            '<div><label class="f" for="fst">Stream / branch</label>' + sel('fst', FD_STREAM, me.stream || 'any') + '</div>' +
+            '<div class="fd-two"><div><label class="f" for="fa">Age</label><input class="in" id="fa" type="number" min="14" max="60" value="' + esc(me.age || '') + '" placeholder="e.g. 21"></div><div><label class="f" for="fc">Category</label>' + sel('fc', [['gen', 'General / EWS'], ['obc', 'OBC'], ['scst', 'SC / ST'], ['pwbd', 'PwBD']], me.cat || 'gen') + '</div></div>' +
+          '</div>' +
+          '<p class="f fd-l">Rate yourself honestly</p><div class="fd-apt">' + FD_APT.map(function (a) {
+            var v = me.apt[a[0]] == null ? 1 : me.apt[a[0]];
+            return '<div class="fd-a"><span>' + esc(a[1]) + '</span><div class="seg" data-k="' + a[0] + '">' + lv.map(function (l, i) { return '<button type="button" data-v="' + i + '" aria-pressed="' + (i === v) + '">' + l + '</button>'; }).join('') + '</div></div>';
+          }).join('') + '</div>' +
+          '<p class="f fd-l">Sectors you like (optional)</p><div class="chips fd-sect">' + FD_SECT.map(function (s) { return '<button type="button" class="chip" data-s="' + s[0] + '" aria-pressed="' + (me.sect.indexOf(s[0]) >= 0) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
+          '<button class="btn" id="fgo" type="button">' + icon('search') + ' Show my exams</button></div>' +
+        '<div id="fres"></div>' +
+        '<p class="xp-note small">⚠️ <b>For guidance only.</b> Matches use typical eligibility and age limits from recent notifications. Rules, relaxations, dates and physical standards change, so always confirm in the official notification before applying.</p>');
+      $view.querySelectorAll('.seg').forEach(function (g) { g.onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
+      q('.fd-sect').onclick = function (ev) { var b = ev.target.closest('[data-s]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+      function run(scroll) {
+        me = { qual: q('#fq').value, status: q('#fs').value, stream: q('#fst').value, age: q('#fa').value, cat: q('#fc').value, apt: {}, sect: [] };
+        me.prev = { '10th': '10th', '12th': '10th', iti: '10th', diploma: '10th', grad: '12th', 'grad-engg': '12th', pg: FD_ENGG.indexOf(me.stream) >= 0 ? 'grad-engg' : 'grad' }[me.qual];
+        $view.querySelectorAll('.seg').forEach(function (g) { var b = g.querySelector('[aria-pressed="true"]'); me.apt[g.getAttribute('data-k')] = b ? +b.getAttribute('data-v') : 1; });
+        $view.querySelectorAll('.fd-sect [aria-pressed="true"]').forEach(function (b) { me.sect.push(b.getAttribute('data-s')); });
+        try { localStorage.setItem('vkv-finder', JSON.stringify(me)); } catch (e) {}
+        var res = list.map(function (e) { return prof[e.id] ? fdEval(e, prof[e.id], me) : null; }).filter(Boolean).sort(function (a, b) { return b.fit - a.fit; });
+        var now = res.filter(function (x) { return !x.later; }), soon = res.filter(function (x) { return x.later; });
+        function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+        function card(x) {
+          var t = x.p.tags || {}, col = x.fit >= 75 ? 'ok' : x.fit >= 55 ? 'mid' : 'low';
+          return '<a class="card fd-c" href="/e/' + x.e.id + '" data-link><div class="fd-ch"><b>' + esc(x.e.title) + '</b><span class="fd-fit ' + col + '">' + x.fit + '% fit</span></div>' +
+            '<small class="muted">' + esc(t.post_level || '') + '</small>' +
+            '<ul class="fd-w">' + x.why.map(function (w) { return '<li>✅ ' + esc(cap(w)) + '</li>'; }).join('') + x.warn.map(function (w) { return '<li>⚠️ ' + esc(cap(w)) + '</li>'; }).join('') + '</ul>' +
+            '<span class="sc-go">Eligibility, syllabus and practice ' + icon('chevron') + '</span></a>';
+        }
+        q('#fres').innerHTML = '<h2 class="fd-h">You can apply now <small class="muted">(' + now.length + ')</small></h2>' + (now.length ? '<div class="fd-r">' + now.map(card).join('') + '</div>' : '<p class="muted">No exact match yet. Try another stream, or see the list below.</p>') +
+          (soon.length ? '<h2 class="fd-h">After you complete your current course <small class="muted">(' + soon.length + ')</small></h2><div class="fd-r">' + soon.map(card).join('') + '</div>' : '');
+        if (scroll) q('#fres').scrollIntoView({ behavior: 'smooth' });
+      }
+      q('#fgo').onclick = function () { run(true); };
+      if (me.qual) run(false);
+    }).catch(function (e) { h('<div class="card narrow center"><p>' + esc(errMsg(e)) + '</p></div>'); });
+  }
   function viewCareer() {
     setNav('career'); loading();
     var load = jpOpts ? Promise.resolve(jpOpts) : rpc('jp_options').then(function (o) { jpOpts = o; return o; });

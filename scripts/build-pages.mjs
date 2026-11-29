@@ -104,6 +104,7 @@ const fixed = [
   ['/practice', 'Free Online Practice: Subject, Unit & Topic-wise MCQs', 'Practise reasoning, GK, English, engineering subjects and lab viva topic by topic, at easy to tough levels, with an explanation after every answer.'],
   ['/test', `Free Online Mock Test ${YEAR} with Answers`, 'Timed mock tests and a daily quiz for SSC, Railways, Bank, GATE, JE and university exams: score, explanations and leaderboard rank. Free.'],
   ['/leaderboard', 'Leaderboard: Top Students and Colleges', 'Top students and colleges on VKV Sir Test Lab this week, month and year, ranked fairly by score and time.'],
+  ['/finder', 'Career Finder: Which Government or Private Exam Suits You?', 'Enter your qualification, stream, age and strengths to see which exams (SSC, Railway, Bank, Defence, GATE, PSU, Teaching) you can apply for and how well you fit. Free.'],
   ['/career', 'Job Prep for Freshers: Company-wise Plan & Interview Questions', 'Choose a company and role: topics to master, software to learn and likely technical and HR interview questions with answers. Free.'],
   ['/resume', 'Free ATS Resume Builder for Freshers & Engineers', 'Build an ATS-friendly resume with keywords from real job posts, match it to a job description and download PDF or Word. Free, no limits.'],
   ['/drill', 'Aptitude Speed Drill: Unlimited Free Practice', 'Unlimited aptitude practice with fresh numbers every time: percentages, ratios, time and work, interest and more.'],
