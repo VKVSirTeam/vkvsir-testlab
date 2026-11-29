@@ -719,7 +719,7 @@
         var ds = SDUR[mode]; if (!ds.some(function (x) { return x[0] === dur; })) dur = ds[Math.min(2, ds.length - 1)][0];
         q('#sdur').innerHTML = ds.map(function (x) { return '<button type="button" data-d="' + x[0] + '" aria-pressed="' + (x[0] === dur) + '">' + x[1] + '</button>'; }).join('');
         q('#smi').innerHTML = SMI[mode];
-        q('#sgo').textContent = !session ? 'Sign in to start' : mode === 'practice' ? '📘 Start practice' : mode === 'rapid' ? '⚡ Start rapid fire' : '📝 Start test';
+        q('#sgo').textContent = !session ? '▶ Start free' : mode === 'practice' ? '📘 Start practice' : mode === 'rapid' ? '⚡ Start rapid fire' : '📝 Start test';
       }
       drawMode();
       function selection() {
@@ -1082,7 +1082,7 @@
           '<div id="qm" hidden>' + (ds.length ? '<p class="f">How much time do you have?</p><div class="seg" id="fd">' + ds.map(function (d) { return '<button type="button" data-d="' + d + '" aria-pressed="' + (d === dur) + '"><b>' + d + ' min</b><span>' + Math.floor(d * 60 / 45) + ' questions</span></button>'; }).join('') + '</div>' +
             '<ul class="rules small" style="text-align:left"><li>A fresh, balanced paper every time.</li><li>One question at a time, 45 seconds each.</li><li>Score, correct answers and explanations at the end. Counts on the leaderboard.</li></ul>' : '<p class="muted small">Not enough questions for a test here yet. Use Practice for now.</p>') + '</div>' +
           '<div class="err" id="fe" role="alert"></div><button class="btn block" id="fgo"></button>' +
-          (session ? '' : '<p class="small muted" style="margin:0">Free. Sign in with Google in 10 seconds.</p>')
+          (session ? '' : '<p class="small muted" style="margin:0">Free. Try it now, no sign-in needed.</p>')
           : '<p class="muted">Questions for this topic are being added. Try the full unit for now.</p>' + (n.unit ? '<a class="btn" href="' + practiceLink(n.subj.id, n.unit.unit) + '" data-link>Practise the whole unit</a>' : '')) +
         '</div>' + tipHtml('focus') + shareBar(url, 'Practise ' + title + ' free with VKV Sir:', 'Invite a friend:') +
         '<p class="center small"><a href="/" data-link>Explore all subjects and tests</a></p></div>');
@@ -2975,7 +2975,7 @@
     function answer(k) {
       if (busy || !st) return; busy = true;
       Array.prototype.forEach.call($view.querySelectorAll('.opt'), function (b) { b.disabled = true; });
-      rpc('practice_answer', { p_id: id, p_idx: st.idx, p_choice: k }).then(render).catch(fail);
+      rpc('practice_answer', { p_id: id, p_idx: st.idx, p_choice: k }).then(render).catch(function (e) { if (errMsg(e) === 'GUEST_SIGNIN') { busy = false; gate('mid', '/practice/' + id, null, { hard: true, locked: true }); return; } fail(e); });
     }
     load();
   }
@@ -3224,7 +3224,7 @@
           '<div class="rfb" data-no="' + x.no + '"><span class="small muted">Is this answer right?</span><button type="button" class="icon-btn" data-r="1" aria-pressed="false" aria-label="Looks right">' + THUMB_UP + '</button><button type="button" class="icon-btn" data-r="-1" aria-pressed="false" aria-label="I have a concern">' + THUMB_DN + '</button>' +
           '<div class="chips" hidden>' + RFLAGS.map(function (f) { return '<button type="button" class="chip" aria-pressed="false" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div></div>';
       }).join('');
-      if (isGuest()) guestActivity('test'); else afterTest();
+      if (!isGuest()) afterTest();
       var acc = r.attempted ? Math.round(100 * r.score / r.attempted) : 0, att = r.n ? Math.round(100 * r.attempted / r.n) : 0;
       var V = pct >= 85 ? ['great', '🏆 Excellent', 'You have a strong grip on this. Move to harder topics or a full-length paper.'] : pct >= 70 ? ['good', '👍 Good', 'Solid work. Fix the few weak spots below to reach the top band.'] : pct >= 50 ? ['fair', '📈 Getting there', 'You know the basics. Practise the units marked “Focus” and you will improve quickly.'] : ['low', '🎯 Needs practice', 'Start with the explanations below, then practise one unit at a time.'];
       var tip = acc >= 80 && att < 75 ? 'Your accuracy is high but you left many questions. Try to attempt more; time management will raise your score.' : acc < 60 && att >= 85 ? 'You attempted almost everything but accuracy is low. Slow down a little and avoid guessing.' : '';
@@ -3258,6 +3258,7 @@
           (topics.length ? '<p class="f" style="margin-top:14px">Topics to revise</p><div class="chips">' + topics.map(function (t) { return '<span class="chip">' + esc(t) + (tcount[t] > 1 ? ' · ' + tcount[t] : '') + '</span>'; }).join('') + '</div>' : '') + '</div>' : '') +
         '<div class="card"><h2>Your next steps</h2><div class="nx">' + steps.map(function (s, k) { return (s[3] && !tok ? '<a class="nx-i" href="' + s[3] + '" data-link>' : '<div class="nx-i">') + '<span class="nx-n">' + (k + 1) + '</span><span class="nx-e">' + s[0] + '</span><div><b>' + s[1] + '</b><p>' + s[2] + '</p></div>' + (s[3] && !tok ? '</a>' : '</div>'); }).join('') + '</div></div>' +
         '</div>');
+      if (!tok && isGuest()) { var rs = $view.querySelector('.res'); if (rs) { rs.classList.add('res-lock'); var lk = document.createElement('div'); lk.className = 'card res-lk'; lk.innerHTML = '<h2>🏁 Your score is ready</h2><p class="muted">Sign in with Gmail to see your score, every right answer with explanation and your weak topics.</p><button type="button" class="btn" id="rlk">' + G_ICON + ' Sign in to see my score</button>'; rs.parentNode.insertBefore(lk, rs); q('#rlk').onclick = function () { googleSignIn('/result/' + id); }; } setTimeout(function () { gate('score', '/result/' + id, null, { hard: true }); }, 600); }
       var rvf = q('#rvf'); if (rvf) rvf.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; rvf.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); var f = b.dataset.f; $view.querySelectorAll('.review').forEach(function (rw) { rw.hidden = f !== 'all' && !rw.classList.contains(f); }); };
       (function () {
         var res = q('.res'); if (!res) return;
@@ -3409,7 +3410,9 @@
     record: ['🎉', 'You have a great track record here!', 'You have already done a lot. Preserve your work and reports before they are lost.'],
     back: ['👋', 'Welcome back!', 'Sign in to continue exactly where you left off.'],
     tests: ['📝', 'Sign in to continue your tests', 'Your scores, weak units and history are saved to your own private ID.'],
-    limit: ['🎯', 'Great start! Sign in to keep going', 'You have used your free tests as a visitor.'],
+    limit: ['🎯', 'Great start! Sign in to keep going', 'You have used your 2 free sessions as a visitor. Sign in once and practise without limits.'],
+    mid: ['🔥', 'Nice going! Sign in to finish this session', 'You have answered 8 questions. Sign in and carry on from this exact question: your answers stay saved.'],
+    score: ['🏁', 'Your score is ready', 'Sign in to see your score, the right answers and your weak topics. Your test is saved.'],
     dashboard: ['📊', 'Your dashboard needs your ID', 'Your progress, score trend and focus areas are built from the tests saved to your ID.'],
     resume: ['📄', 'Sign in to keep more resumes', 'Save your resume, make versions for every company and compare them.'],
     plan: ['🏢', 'Sign in for more plans', 'Keep exploring companies and save your plans.']
@@ -3423,7 +3426,7 @@
       (kind === 'record' && n.acts ? '<p class="gm-rec">You have done <b>' + n.acts + '</b> activit' + (n.acts === 1 ? 'y' : 'ies') + ' here so far.</p>' : '') +
       '<div class="gm-story"><p><b>Why sign in?</b> Without your Gmail ID we cannot keep track of your past and present work. Sign in so we can guide your journey, share deep analysis of your tests and help you build your resume.</p></div>' + PERKS +
       '<button type="button" class="btn block gm-g" id="gm-g">' + G_ICON + '<span>Sign in with Google</span></button>' +
-      '<p class="gm-30">⏱ Hardly 10 seconds · free forever</p>' +
+      '<p class="gm-30">⏱ Hardly 10 seconds · free forever</p><p class="small muted" style="margin:4px 0 0">Use your own regular Gmail: your scores and certificates stay linked to it and it cannot be changed later.</p>' +
       '<a class="gm-alt" href="/login?next=' + encodeURIComponent(nx) + '" data-link>Use an email code instead</a>' +
       (skippable ? '<button type="button" class="link-btn gm-skip" id="gm-s">Not now</button>' : ''), { locked: !skippable && opt.locked });
     g.el.querySelector('#gm-g').onclick = function () { googleSignIn(nx); };

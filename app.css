@@ -2165,3 +2165,6 @@ body.has-selbar .hub{padding-bottom:84px}
 .fd-w{list-style:none;padding:0;margin:4px 0;display:grid;gap:3px;font-size:.86rem}.fd-c .sc-go{margin-top:auto}
 @media(max-width:980px){.fd-r{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.fd-g,.fd-apt,.fd-r{grid-template-columns:1fr}}
+.res-lock{filter:blur(7px);pointer-events:none;user-select:none;max-height:70vh;overflow:hidden}
+.res-lk{max-width:560px;margin:0 auto 16px;text-align:center;position:relative;z-index:2}
+.res-lk .btn{display:inline-flex;gap:8px;align-items:center}
