@@ -45,3 +45,10 @@ Next: the other playlists (Workshop/MPWS, Hybrid & Electric Vehicles, others). L
 - `patch_lines.py` applied both changes to the 56 published Automobile and Workshop videos.
 - Hybrid & Electric Vehicles (17 lectures + the EV career video) done via `gen_hev.py`. Each keeps its original write-up and links to /p/ae/9.
 - HEV Lec 12–20 have generic titles because their content isn't described anywhere. Ask the owner for the topics, or read their auto-captions to name them.
+
+## Layout pass (29 Nov 2026)
+`fix_layout.py` removes the ⏮/⏭ line and marks the current video in the series list with ▶ … 👈 you are here. It also adds the series' playlist link to the series header and a "📺 More free courses" block (the other playlists) above the brand block.
+- Automobile (41 videos): done.
+- Workshop (15) and HEV (18): pending. The daily API quota ran out after the caption downloads (about 200 units each).
+  Resume after the quota reset (midnight Pacific time, about 1:30 pm IST): `python youtube/fix_layout.py ws` then `python youtube/fix_layout.py hev`
+Then the next groups: Machine Drawing (10), AutoCAD (4), Product Development & Launching (19), Projects/Seminars (16), Creativity (5).
