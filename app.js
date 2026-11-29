@@ -73,7 +73,7 @@
     target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-    auto: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>',
     user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
     home: '<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -86,7 +86,7 @@
   function themeSet(t) {
     try { if (t === 'auto') localStorage.removeItem('vkv-theme'); else localStorage.setItem('vkv-theme', t); } catch (e) {}
     if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
-    document.querySelectorAll('.theme-btn').forEach(function (b) { b.innerHTML = icon({ auto: 'auto', light: 'sun', dark: 'moon' }[t]); b.title = 'Theme: ' + ({ auto: 'System', light: 'Light', dark: 'Dark' })[t]; b.setAttribute('aria-label', b.title + '. Tap to change.'); });
+    document.querySelectorAll('.theme-btn').forEach(function (b) { b.innerHTML = icon({ auto: 'auto', light: 'sun', dark: 'moon' }[t]) + '<span class="tb-l">' + ({ auto: 'Auto', light: 'Light', dark: 'Dark' })[t] + '</span>'; b.title = 'Theme: ' + ({ auto: 'Auto (follows your device)', light: 'Light', dark: 'Dark' })[t]; b.setAttribute('aria-label', b.title + '. Tap to change.'); });
     document.querySelectorAll('.theme-seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-t') === t); });
   }
   function setNav(active) {
@@ -110,7 +110,7 @@
     if (!dr) { dr = document.createElement('div'); dr.id = 'drawer'; dr.className = 'drawer'; dr.setAttribute('aria-hidden', 'true'); document.body.appendChild(dr); }
     dr.innerHTML = '<div class="drawer-bg" data-close></div><aside class="drawer-p" role="dialog" aria-label="Menu"><div class="drawer-h"><b>Menu</b><button type="button" class="drawer-x" data-close aria-label="Close menu">✕</button></div>' +
       '<nav class="drawer-n">' + items.map(function (x) { return '<a href="' + x[1] + '" data-link class="' + (active === x[0] ? 'on' : '') + '"><span class="di">' + x[3] + '</span><span><b>' + x[2] + '</b><small>' + x[4] + '</small></span></a>'; }).join('') + '</nav>' +
-      '<div class="drawer-f"><p class="small muted" style="margin:0">Appearance</p><div class="theme-seg">' + [['light', 'Light'], ['dark', 'Dark'], ['auto', 'System']].map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + icon({ auto: 'auto', light: 'sun', dark: 'moon' }[t[0]]) + t[1] + '</button>'; }).join('') + '</div>' + (session ? '<a class="btn ghost block" href="/profile" data-link>👤 My profile</a>' : '<a class="btn block" href="/login" data-link>Sign in / Create free account</a>') +
+      '<div class="drawer-f"><p class="small muted" style="margin:0">Appearance</p><div class="theme-seg">' + [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto (device)']].map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + icon({ auto: 'auto', light: 'sun', dark: 'moon' }[t[0]]) + t[1] + '</button>'; }).join('') + '</div>' + (session ? '<a class="btn ghost block" href="/profile" data-link>👤 My profile</a>' : '<a class="btn block" href="/login" data-link>Sign in / Create free account</a>') +
       '<button type="button" class="btn ghost block" id="inst"' + (window.__bip ? '' : ' hidden') + '>' + icon('auto') + ' Install the app</button><a class="drawer-site" href="https://www.vkvsir.com">Visit vkvsir.com ↗</a><a class="drawer-site" href="/why" data-link>Why VKV Sir Test Lab</a></div></aside>';
     function openD(o) { dr.classList.toggle('open', o); dr.setAttribute('aria-hidden', o ? 'false' : 'true'); document.body.classList.toggle('noscroll', o); var b = $nav.querySelector('.menu-btn'); if (b) b.setAttribute('aria-expanded', o); }
     $nav.querySelector('.menu-btn').onclick = function () { openD(true); };
@@ -323,7 +323,7 @@
       var top5 = (lb.top || []).slice(0, 5);
       var byId = {}; cat.forEach(function (x) { byId[x.id] = x; });
       var br = branchGet(), core = [], gen = [];
-      SUBJ_GROUPS.forEach(function (g) { if (g[0] === 'apt' || g[0] === 'gk' || /general|gk|aptitude/i.test(g[1])) gen = gen.concat(g[2]); else if (br === 'all' ? g[0] === 'me' : g[0] === br) core = core.concat(g[2]); });
+      SUBJ_GROUPS.forEach(function (g) { if (g[0] === 'apt' || g[0] === 'gk' || /general|gk|aptitude/i.test(g[1])) gen = gen.concat(g[2]); else if (br === 'all' ? BRANCH_KEYS.indexOf(g[0]) >= 0 : g[0] === br) core = core.concat(g[2]); });
       if (!gen.length) gen = ['QA', 'LR', 'VA', 'GSC'];
       var pickU = function (ids) { var pool = []; ids.forEach(function (id) { var x = byId[id]; if (x) (x.units || []).forEach(function (u) { if ((u.count || 0) >= READY) pool.push({ s: x, u: u }); }); }); return pool; };
       var rnd = function (a, k) { a = a.slice(); var o = []; while (a.length && o.length < k) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return o; };
@@ -349,7 +349,7 @@
           '<div class="card hm-board"><div class="spread"><h2>Top this month</h2><a href="/leaderboard" data-link>Full leaderboard ' + icon('chevron') + '</a></div>' +
             (top5.length ? '<ol class="board">' + top5.map(function (b) { return '<li><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') + '</ol>'
               : '<p class="muted">Be the first: take any test this month to appear here.</p>') + '</div></section>' +
-        '<section class="hm-strip"><h2>Exams covered</h2><div class="hm-xb"><h3>' + icon('practice') + ' Technical</h3><div class="chips">' + famChips(true) + '</div></div><div class="hm-xb"><h3>' + icon('test') + ' Non-technical</h3><div class="chips">' + famChips(false) + '</div></div></section>' +
+        examCatalogue(exams) +
         '<section class="hm-strip"><h2>Prepare for companies like</h2><div class="marq"><div class="marq-in">' + COMPANY_STRIP.concat(COMPANY_STRIP).map(function (c, i) { return '<a class="chip" href="/career?company=' + encodeURIComponent(c) + '" data-link' + (i >= COMPANY_STRIP.length ? ' aria-hidden="true" tabindex="-1"' : '') + '>' + esc(c) + '</a>'; }).join('') + '</div></div></section>' +
         '<section class="hm-how"><h2>How it works</h2><ol class="hm-steps">' +
           '<li><b>Pick your branch and subject</b><span class="muted">We remember it, so your subjects come first every time.</span></li>' +
@@ -365,6 +365,7 @@
         if (profile && profile.is_admin) { el.classList.add('adm'); el.onclick = function () { go('/admin?tab=visitors'); }; el.title = 'Open footfall (admin)'; } }).catch(function () {});
       welcomeRound(q('#wr'), SAMPLES);
       window.__cat = cat; if (exams.length) window._exl = exams; homeSearch();
+      var et = q('.ex-tabs2'); if (et) et.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b) return; et.querySelectorAll('[data-x]').forEach(function (c) { c.setAttribute('aria-selected', c === b); }); $view.querySelectorAll('.ec-g').forEach(function (g) { g.hidden = g.getAttribute('data-xp') !== b.getAttribute('data-x'); }); };
       (function () {
         var el = q('.cnt-up'); if (!el) return; var seen = false; try { seen = sessionStorage.getItem('vkv-cnt') === '1'; sessionStorage.setItem('vkv-cnt', '1'); } catch (e) {}
         if (seen || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -487,30 +488,63 @@
       ['/practice?c=labs', '🧪', 140, 'Labs with real diagrams', 'Every first-year lab: experiments, apparatus, readings and viva. Read a vernier, spot the tool, name the joint.',
         '<div class="mk mk-lab"><img src="' + lab + '" alt="Vernier calliper reading question" loading="lazy" width="300" height="80"><p>Read the vernier: what is the length?</p><div class="mk-o"><i>12.4 mm</i><i>12.6 mm</i><i>13.4 mm</i><i>11.4 mm</i></div></div>', 'Explore labs'],
       ['/practice', '🌐', 200, 'Questions in your language', 'Read every question in Hindi, Marathi, Bengali, Tamil, Telugu, Gujarati or an international language, right below the English.',
-        '<div class="mk mk-lang"><p><b>Which turbine suits a very high head and low discharge?</b></p><p class="mk-tr">हिन्दी · बहुत ऊँचे हेड और कम प्रवाह के लिए कौन-सा टरबाइन सबसे उपयुक्त है?</p><p class="mk-tr">Español · ¿Qué turbina es la más adecuada para una altura muy alta y bajo caudal?</p></div>', 'Try a question'],
+        '<div class="mk mk-lang"><p><b>Which planet is known as the Red Planet?</b> <small>· GK · SSC</small></p><p class="mk-tr">हिन्दी · किस ग्रह को लाल ग्रह कहा जाता है?</p><p class="mk-tr">Français · Quelle planète est appelée la planète rouge ?</p></div>', 'Try a question'],
       ['/me', '📊', 265, 'Your progress dashboard', 'See unit-wise scores, weak topics, streaks and your rank, and know exactly what to practise next.',
-        '<div class="mk mk-dash"><div class="mk-bars">' + [['U1', 82], ['U2', 64], ['U3', 45], ['U4', 91], ['U5', 70]].map(function (b) { return '<span style="--v:' + b[1] + '%"><i></i><small>' + b[0] + '</small></span>'; }).join('') + '</div><div class="mk-ring"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r0"/><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r1" stroke-dasharray="74 100" transform="rotate(-90 21 21)"/></svg><b>74%</b><small>this week</small></div></div>', 'Open dashboard'],
+        '<div class="mk mk-dash"><div class="mk-bars">' + [['Quant', 82], ['Reason', 64], ['English', 45], ['GK', 91], ['Core', 70]].map(function (b) { return '<span style="--v:' + b[1] + '%"><i></i><small>' + b[0] + '</small></span>'; }).join('') + '</div><div class="mk-ring"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r0"/><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" class="r1" stroke-dasharray="74 100" transform="rotate(-90 21 21)"/></svg><b>74%</b><small>this week</small></div></div>', 'Open dashboard'],
       ['/test', '⏱️', 10, 'Timed tests and leaderboard', 'Exam-style papers at the level you choose, from easy to tough, with explanations and a fair monthly rank.',
-        '<div class="mk mk-test"><div class="mk-tt"><span>⏱ 14:32</span><span>Q 7 / 20</span></div><div class="mk-pb"><i style="width:35%"></i></div><div class="mk-rk"><b>#12</b><span>Your rank this month</span></div></div>', 'Take a test'],
+        '<div class="mk mk-test"><div class="mk-tt"><span>⏱ 14:32 · SSC CGL mock</span><span>Q 7 / 25</span></div><div class="mk-pb"><i style="width:35%"></i></div><div class="mk-rk"><b>#12</b><span>Your rank this month</span></div></div>', 'Take a test'],
       ['/resume', '📄', 35, 'ATS-ready resume builder', 'Build a clean resume that passes company screening software, and make a tailored copy for every job.',
-        '<div class="mk mk-cv"><b>Aarav Sharma</b><small>B.Tech Mechanical · 2026</small><i></i><span class="l w9"></span><span class="l w7"></span><small class="h">Skills</small><span class="chipx">SolidWorks</span><span class="chipx">GD&amp;T</span><span class="chipx">Python</span><small class="h">Projects</small><span class="l w8"></span><span class="l w6"></span></div>', 'Build my resume'],
-      ['/career', '🎯', 300, 'Job prep for any company', 'Choose a company and role: topics to master, software they ask for, and real interview questions with answers.',
-        '<div class="mk mk-job"><b>Design Engineer · Fresher</b><ul><li>✅ Machine Design: tier 1</li><li>✅ GD&amp;T and drawing</li><li>⬜ SolidWorks assembly</li><li>⬜ 12 interview questions</li></ul></div>', 'Plan for a job']
+        '<div class="mk mk-cv"><b>Sample Resume</b><small>B.Tech Computer Science · 2026</small><i></i><span class="l w9"></span><span class="l w7"></span><small class="h">Skills</small><span class="chipx">Python</span><span class="chipx">SQL</span><span class="chipx">Excel</span><small class="h">Projects</small><span class="l w8"></span><span class="l w6"></span></div>', 'Build my resume'],
+      ['/career', '🎯', 300, 'Job prep for any company', 'Banks, IT, core engineering or government jobs: choose a company and role to see topics, software and interview questions.',
+        '<div class="mk mk-job"><b>Data Analyst · Fresher</b><ul><li>✅ Aptitude &amp; reasoning: tier 1</li><li>✅ SQL and Excel</li><li>⬜ Power BI dashboard</li><li>⬜ 12 interview questions</li></ul></div>', 'Plan for a job']
     ];
     var html = '<section class="hm-show"><div class="hm-sh"><p class="eyebrow">See what is inside</p><h2>One place for exams, labs, jobs and more</h2></div><div class="hm-sg">' + cards.map(function (c) {
       return '<a class="card sc" href="' + c[0] + '" data-link style="--h:' + c[2] + '"><div class="sc-v">' + c[5] + '</div><div class="sc-t"><b>' + c[1] + ' ' + c[3] + '</b><span class="muted">' + c[4] + '</span><span class="sc-go">' + c[6] + ' ' + icon('chevron') + '</span></div></a>'; }).join('') + '</div></section>';
     var fields = [
-      ['🧠 Reasoning, English & GK', ['LR', 'QA', 'VA', 'GKS', 'GSC', 'CA', 'GHI', 'GPO', 'GGE', 'GEC']],
-      ['🛠️ Engineering', ['TD', 'FM', 'HT', 'SOM', 'TOM', 'MD', 'MP', 'EM', 'CVC', 'EEC', 'ECC', 'CSF', 'INC']],
-      ['🧪 Labs', LABS],
+      ['🧠 Reasoning & English', ['LR', 'QA', 'VA']],
+      ['🌍 GK, science & India', ['GKS', 'GSC', 'CA', 'GHI', 'GPO', 'GGE', 'GEC']],
+      ['🛠️ Engineering: all branches', ['CSF', 'EEC', 'ECC', 'CVC', 'INC', 'EM', 'TD', 'FM', 'SOM', 'MP', 'TOM', 'MD', 'HT']],
+      ['🧪 First-year labs', LABS],
+      ['📝 Govt job exams', [], [['ssc-cgl', 'SSC CGL'], ['ssc-chsl', 'SSC CHSL'], ['ssc-mts', 'SSC MTS'], ['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['bank-po', 'Bank PO'], ['bank-clerk', 'Bank Clerk'], ['state-police', 'State Police'], ['state-psc-pre', 'State PSC']]],
       ['🚗 Software, business & transport', ['CAD', 'ED', 'MVL', 'RTO']]
     ];
     html += '<section class="hm-fields"><div class="hm-sh"><p class="eyebrow">Subjects you can practise and test</p><h2>Pick any field</h2></div><div class="hm-fg">' + fields.map(function (f) {
-      var ch = f[1].filter(function (id) { return byId[id] && (byId[id].count || 0) >= READY; }).map(function (id) { var m = SM[id] || ['📘', byId[id].name]; return '<a class="chip" href="/p/' + id.toLowerCase() + '" data-link>' + m[0] + ' ' + esc(m[1]) + '</a>'; }).join('');
+      var ch = f[1].filter(function (id) { return byId[id] && (byId[id].count || 0) >= READY; }).map(function (id) { var m = SM[id] || ['📘', byId[id].name]; return '<a class="chip" href="/p/' + id.toLowerCase() + '" data-link>' + m[0] + ' ' + esc(m[1]) + '</a>'; }).join('') +
+        (f[2] || []).map(function (e) { return '<a class="chip" href="/e/' + e[0] + '" data-link>📋 ' + esc(e[1]) + '</a>'; }).join('');
       return ch ? '<div class="card hm-f"><h3>' + f[0] + '</h3><div class="chips">' + ch + '</div></div>' : ''; }).join('') +
       '</div><p class="center"><a class="btn ghost" href="/practice" data-link>See all categories ' + icon('chevron') + '</a></p></section>';
     return html;
   }
+
+  var EXAM_CAT = [
+    ['N', '📝', 30, 'SSC exams', [['ssc-cgl', 'SSC CGL'], ['ssc-chsl', 'SSC CHSL'], ['ssc-mts', 'SSC MTS'], [0, 'SSC GD Constable'], [0, 'SSC CPO (SI)'], [0, 'SSC Stenographer'], [0, 'SSC Selection Post'], [0, 'SSC JHT']]],
+    ['N', '🏦', 210, 'Banking & insurance', [['bank-po', 'Bank PO (SBI / IBPS)'], ['bank-clerk', 'Bank Clerk (SBI / IBPS)'], [0, 'IBPS RRB'], [0, 'RBI Grade B'], [0, 'RBI Assistant'], [0, 'LIC AAO / ADO'], [0, 'NABARD Grade A'], [0, 'SEBI Grade A']]],
+    ['N', '🚆', 0, 'Railways', [['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['rrb-alp', 'RRB ALP'], ['rpf', 'RPF Constable & SI'], [0, 'RRB Technician'], [0, 'Metro Rail exams']]],
+    ['N', '🏛️', 265, 'UPSC & State PSC', [['state-psc-pre', 'State PSC Prelims'], ['state-subordinate', 'State Subordinate'], [0, 'UPSC Civil Services'], [0, 'UPSC CAPF'], [0, 'UPSC EPFO'], [0, 'RPSC / UPPSC / BPSC / MPPSC']]],
+    ['N', '🎖️', 120, 'Defence & police', [['state-police', 'State Police Constable & SI'], [0, 'NDA'], [0, 'CDS'], [0, 'AFCAT'], [0, 'Agniveer'], [0, 'Territorial Army']]],
+    ['N', '🍎', 330, 'Teaching & entrance', [[0, 'CTET'], [0, 'State TET'], [0, 'KVS / NVS'], [0, 'DSSSB'], [0, 'UGC NET (Paper 1)'], [0, 'CUET (General Test)'], [0, 'CLAT'], [0, 'IPMAT']]],
+    ['T', '🎓', 225, 'GATE (all branches)', [['gate-me', 'GATE Mechanical'], ['gate-ce', 'GATE Civil'], ['gate-ee', 'GATE Electrical'], ['gate-ec', 'GATE Electronics'], ['gate-cs', 'GATE CS & IT'], ['gate-in', 'GATE Instrumentation'], [0, 'GATE Production'], [0, 'GATE Chemical']]],
+    ['T', '🏗️', 35, 'ESE, PSU & Junior Engineer', [['ese-me', 'ESE / IES Mechanical'], ['ssc-je-me', 'SSC JE Mechanical'], ['ssc-je-ce', 'SSC JE Civil'], ['ssc-je-ee', 'SSC JE Electrical'], ['rrb-je-me', 'RRB JE'], ['jen-me', 'State JEN'], ['state-ae-me', 'State AE'], [0, 'NTPC / BHEL / ONGC / IOCL / GAIL'], [0, 'SAIL / Coal India / PowerGrid']]],
+    ['T', '🚀', 250, 'Space, defence & research', [['space-defence-ta-me', 'ISRO / DRDO technical'], ['sci-eng-me', 'Scientist / Engineer'], [0, 'BARC OCES'], [0, 'NPCIL'], [0, 'HAL / BEL']]],
+    ['T', '🔧', 25, 'ITI, diploma & transport', [['iti-apprentice-me', 'ITI / Apprentice'], ['rto-mvi', 'RTO / MVI'], [0, 'Polytechnic entrance'], [0, 'Diploma semester exams'], [0, 'NCVT trade tests']]],
+    ['T', '📚', 280, 'B.Tech university syllabus', [['btech-common', 'First year (all branches)'], ['btech-labs', 'First-year labs'], ['btech-me', 'Mechanical'], ['btech-ce', 'Civil'], ['btech-ee', 'Electrical'], ['btech-ec', 'Electronics'], ['btech-cs', 'Computer Science'], ['btech-in', 'Instrumentation']]],
+    ['T', '💼', 185, 'Campus placement', [['placement-it', 'IT companies (aptitude + coding)'], ['placement-core-me', 'Core engineering companies'], [0, 'Bank & finance companies'], [0, 'Consulting & analytics']]]
+  ];
+  function examCatalogue(exams) {
+    var live = {}; (exams || []).forEach(function (e) { live[e.id] = e; });
+    function card(f) {
+      return '<div class="ec card" style="--h:' + f[2] + '"><div class="ec-h"><span class="ec-i">' + f[1] + '</span><b>' + esc(f[3]) + '</b></div><ul class="ec-l">' + f[4].map(function (x) {
+        var ok = x[0] && live[x[0]];
+        return ok ? '<li><a href="/e/' + x[0] + '" data-link><span>' + esc(x[1]) + '</span><i class="ec-ok">Open ›</i></a></li>' : '<li class="soon"><span>' + esc(x[1]) + '</span><i>Coming soon</i></li>';
+      }).join('') + '</ul></div>';
+    }
+    return '<section class="hm-ex"><div class="hm-sh"><p class="eyebrow">Exams covered</p><h2>Government, banking, engineering and campus exams</h2><p class="muted">Open an exam for its full syllabus, section by section. More exams, syllabi and previous papers are being added every week.</p></div>' +
+      '<div class="ex-tabs2" role="tablist"><button type="button" role="tab" data-x="N" aria-selected="true">📝 Non-technical</button><button type="button" role="tab" data-x="T" aria-selected="false">🛠️ Engineering &amp; technical</button></div>' +
+      '<div class="ec-g" data-xp="N">' + EXAM_CAT.filter(function (f) { return f[0] === 'N'; }).map(card).join('') + '</div>' +
+      '<div class="ec-g" data-xp="T" hidden>' + EXAM_CAT.filter(function (f) { return f[0] === 'T'; }).map(card).join('') + '</div>' +
+      '<p class="center"><a class="btn ghost" href="/exams?k=competitive" data-link>See all exams ' + icon('chevron') + '</a></p></section>';
+  }
+
   function homeSearch() {
     var inp = q('#hq'), box = q('#hqr'); if (!inp) return;
     var tm, seq = 0, cat = window.__cat || [];

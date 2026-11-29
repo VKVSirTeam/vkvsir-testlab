@@ -2082,3 +2082,44 @@ body.has-selbar .hub{padding-bottom:84px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sc-v{background:linear-gradient(135deg,hsl(var(--h) 40% 22%),hsl(calc(var(--h) + 35) 40% 16%))}}
 :root[data-theme="dark"] .sc-v{background:linear-gradient(135deg,hsl(var(--h) 40% 22%),hsl(calc(var(--h) + 35) 40% 16%))}
 @media (max-width:560px){.hm-sg,.hm-fg{grid-template-columns:1fr}.sc-v{min-height:150px}}
+/* theme button with label */
+.theme-btn{width:auto;padding:0 10px;gap:6px}
+.theme-btn .tb-l{font-size:.8rem;font-weight:600}
+@media(max-width:600px){.theme-btn .tb-l{display:none}.theme-btn{width:44px;padding:0}}
+/* even grids: fields always 3 / 2 / 1 per row (6 cards fill every row) */
+.hm-fg{grid-template-columns:repeat(3,1fr)}
+@media(max-width:980px){.hm-fg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.hm-fg{grid-template-columns:1fr}}
+.hm-sg{grid-template-columns:repeat(3,1fr)}
+@media(max-width:980px){.hm-sg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.hm-sg{grid-template-columns:1fr}}
+/* section bands so blocks are easy to tell apart (light and dark) */
+.hm-show,.hm-ex{padding:22px 18px;border-radius:22px;background:var(--band-a,#EEF3FF);border:1px solid var(--band-line,#DCE5FA)}
+.hm-fields{padding:22px 18px;border-radius:22px;background:var(--band-b,#F3FAF6);border:1px solid var(--band-line2,#D7EEE0)}
+/* exam catalogue */
+.hm-sh .muted{max-width:640px;margin:6px auto 0}
+.ex-tabs2{display:flex;justify-content:center;gap:8px;margin:6px 0 16px;flex-wrap:wrap}
+.ex-tabs2 button{padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.ex-tabs2 button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ec-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:980px){.ec-g{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.ec-g{grid-template-columns:1fr}}
+.ec{padding:0;overflow:hidden;border-top:4px solid hsl(var(--h) 70% 55%)}
+.ec-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:hsl(var(--h) 80% 96%)}
+.ec-h b{font-size:1rem}
+.ec-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ec-l{list-style:none;margin:0;padding:6px 8px 10px}
+.ec-l li{border-bottom:1px dashed var(--line)}.ec-l li:last-child{border-bottom:0}
+.ec-l li>a,.ec-l li.soon{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;font-size:.92rem;color:var(--ink);text-decoration:none}
+.ec-l li>a:hover{background:var(--soft);border-radius:8px}
+.ec-l i{font-style:normal;font-size:.74rem;white-space:nowrap}
+.ec-ok{color:var(--accent);font-weight:700}
+.ec-l li.soon span{color:var(--muted)}.ec-l li.soon i{color:var(--muted);padding:2px 8px;border-radius:999px;background:var(--soft)}
+/* dark mode: clearer separation between page, sections and cards */
+:root[data-theme="dark"]{--paper:#070B16;--card:#18213A;--soft:#222C48;--line:#34426A;--band-a:#0F1730;--band-line:#26335A;--band-b:#0E1C22;--band-line2:#1F3A40}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#070B16;--card:#18213A;--soft:#222C48;--line:#34426A;--band-a:#0F1730;--band-line:#26335A;--band-b:#0E1C22;--band-line2:#1F3A40}}
+:root[data-theme="dark"] .card{border-color:#34426A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{border-color:#34426A}}
+:root[data-theme="dark"] .ec-h{background:hsl(var(--h) 35% 18%)}
+:root[data-theme="dark"] .ec-i{background:#0F1730}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ec-h{background:hsl(var(--h) 35% 18%)}:root:not([data-theme="light"]) .ec-i{background:#0F1730}}
