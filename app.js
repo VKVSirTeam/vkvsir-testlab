@@ -190,7 +190,7 @@
            ['resume2', '📄 Keep one resume per company: duplicate it and change a few keywords.', '/resume', 'My resumes'],
            ['resume-pause', '⏯️ Unfinished practice? Look for <b>Continue</b> in the Practice tab to pick up where you left off.', null, null]]
   };
-  var RANK_MIN = 40; // rule: ranks show only for a meaningful score, and we never show how many people take part
+  var RANK_MIN = 60; // rule: ranks show only for a meaningful score, and we never show how many people take part
   function rankShow(me) { return !!(me && me.rank && (me.pct == null || me.pct >= RANK_MIN)); }
   function tipHtml(ctx) {
     var list = TIPS[ctx] || [], seen = {};
@@ -461,10 +461,19 @@
       }).catch(function (e) { h('<div class="narrow card center"><p>' + esc(errMsg(e)) + '</p></div>'); });
       return;
     }
-    Promise.all([rpc('leaderboard_page', { p_days: days, p_subject: subj || null }), rpc('catalog').catch(function () { return []; })]).then(function (r) {
+    var LB_NEXT = { 7: 30, 30: 365 }, LB_NAME = { 7: 'this week', 30: 'this month', 365: 'this year' }, shown = days;
+    function lbLoad(d) {
+      return rpc('leaderboard_page', { p_days: d, p_subject: subj || null }).then(function (lb) {
+        var n = ((lb && lb.top) || []).filter(function (b) { return b.pct >= RANK_MIN; }).length;
+        if (n < 5 && LB_NEXT[d]) return lbLoad(LB_NEXT[d]).then(function (lb2) { var n2 = ((lb2 && lb2.top) || []).filter(function (b) { return b.pct >= RANK_MIN; }).length; return n2 > n ? lb2 : (shown = d, lb); });
+        shown = d; return lb;
+      });
+    }
+    Promise.all([lbLoad(days), rpc('catalog').catch(function () { return []; })]).then(function (r) {
       var lb = r[0] || { top: [] }, cat = r[1] || [], top = lb.top || [];
       var url = function (d, s2) { return '/leaderboard?d=' + d + (s2 ? '&s=' + s2 : ''); };
       top = top.filter(function (b) { return b.pct >= RANK_MIN; }).slice(0, 10);
+      var fbNote = shown !== days && top.length ? '<p class="small muted">Only a few students are ranked ' + LB_NAME[days] + ' so far, so this shows the top students of ' + LB_NAME[shown] + '. Take a test to get on the board ' + LB_NAME[days] + '.</p>' : '';
       var pod = top.slice(0, 3), rest = top.slice(3);
       var podHtml = pod.length ? '<div class="podium">' + [1, 0, 2].filter(function (i) { return pod[i]; }).map(function (i) { var b = pod[i];
         return '<div class="pod pod-' + (i + 1) + (b.me ? ' me' : '') + '"><span class="pod-m">' + (i + 1) + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.college || '') + '</small><span class="pod-s">' + b.pct + '%</span><small class="muted">' + b.tests + ' test' + (b.tests > 1 ? 's' : '') + '</small></div>'; }).join('') + '</div>' : '';
@@ -473,7 +482,7 @@
         '<div><p class="eyebrow">Leaderboard</p><h1>Top students</h1><p class="muted">First attempt of each test · at least 20 questions · ' + RANK_MIN + '% or more to be ranked.</p></div>' +
         '<div class="lb-f"><div class="seg mini" role="group" aria-label="View"><a class="chip" href="/leaderboard?d=' + days + '" data-link aria-pressed="true">Students</a><a class="chip" href="/leaderboard?v=colleges&d=' + days + '" data-link aria-pressed="false">Colleges</a></div><div class="seg mini" role="group" aria-label="Period">' + [[7, 'This week'], [30, 'This month'], [365, 'This year']].map(function (d) { return '<a class="chip" href="' + url(d[0], subj) + '" data-link aria-pressed="' + (days === d[0]) + '">' + d[1] + '</a>'; }).join('') + '</div>' +
           '<label class="lb-sel"><span class="small muted">Subject</span><select class="in" id="lb-s"><option value="">All subjects</option>' + cat.filter(function (x) { return (x.count || 0) >= READY; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === subj ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label></div>' +
-        (top.length ? podHtml + '<ol class="board lb-list" start="4">' + rest.map(function (b) { return '<li class="' + (b.me ? 'me' : '') + '"><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + (b.me ? ' (you)' : '') + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') + '</ol>'
+        fbNote + (top.length ? podHtml + '<ol class="board lb-list" start="4">' + rest.map(function (b) { return '<li class="' + (b.me ? 'me' : '') + '"><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + (b.me ? ' (you)' : '') + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') + '</ol>'
           : '<div class="card center"><p>No ranked students for this choice yet.</p><a class="btn" href="/test" data-link>Take a test</a></div>') +
         (rankShow(me) ? '<div class="lb-me mine card"><span>Your rank</span><b>#' + me.rank + '</b><span class="mono">' + me.pct + '%</span><span class="muted small">' + me.tests + ' tests · ' + me.qs + ' questions</span></div>'
           : (session && !isGuest() ? '<div class="lb-me card"><span class="muted">Answer 20+ questions in tests this period to get your rank.</span><a class="btn small" href="/test" data-link>Take a test</a></div>'
