@@ -140,9 +140,17 @@ function keepsFixed(english: string, out: string): boolean {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const { attempt, idx, lang, debug } = await req.json();
+    const input = await req.json();
+    const { attempt, idx, lang } = input;
     if (!attempt || typeof idx !== "number" || !LANGS[lang]) return json({ ok: false, error: "bad request" }, 400);
+    if (!/^[0-9a-f-]{36}$/i.test(String(attempt)) || idx < 0 || idx > 500) return json({ ok: false, error: "bad request" }, 400);
     const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } });
+    // security: "debug" (skips cache, forces paid calls) works only with the x-job-token of job 'translate'
+    let debug: unknown = false;
+    if (input.debug) {
+      const { data: tk } = await sb.from("job_tokens").select("token").eq("name", "translate").maybeSingle();
+      if (tk?.token && req.headers.get("x-job-token") === tk.token) debug = input.debug;
+    }
 
     const { data: at } = await sb.from("attempts").select("items").eq("id", attempt).maybeSingle();
     const it = at?.items?.[idx];
@@ -221,6 +229,6 @@ Machine draft (may contain mistakes): ${JSON.stringify({ body: draft[0], options
     (globalThis as any).EdgeRuntime?.waitUntil(review());
     return json({ ok: true, lang, body: draft[0], options: reorder(draft.slice(1)), engine: "microsoft", cached: false });
   } catch (e) {
-    return json({ ok: false, error: String((e as Error).message || e).slice(0, 300) }, 500);
+    return json({ ok: false, error: "failed" }, 500);
   }
 });
