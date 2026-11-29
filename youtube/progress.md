@@ -54,3 +54,4 @@ Next: the other playlists (Workshop/MPWS, Hybrid & Electric Vehicles, others). L
 Then the next groups: Machine Drawing (10), AutoCAD (4), Product Development & Launching (19), Projects/Seminars (16), Creativity (5).
 
 - 2026-11-29: layout fix applied to Workshop (15) + HEV (18). Machine Drawing & AutoCAD (11) done via gen_md.py + fix_layout.py md. Next: Product Development & Launching (19), Projects/Seminars (16), Creativity (5).
+- 2026-11-29: Product Development (19) and Projects & Seminars (13) done. Creativity playlist: interview talk covered in ps; rest are personal/third-party (skipped). ALL teaching videos finished.
