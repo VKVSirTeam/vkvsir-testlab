@@ -354,7 +354,7 @@
           '<div class="card hm-board"><div class="spread"><h2>' + (lbYear ? 'Top this year' : 'Top this month') + '</h2><a href="/leaderboard" data-link>Full leaderboard ' + icon('chevron') + '</a></div>' +
             '<ol class="board">' + top5.map(function (b) { return '<li><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') +
               [0, 1, 2, 3, 4].slice(top5.length).map(function (i) { return '<li class="bd-open"><span class="bd-r">' + (i + 1) + '</span><span class="bd-n"><b>Your name here?</b><span class="bd-c">Take any test this month</span></span><span class="mono">–</span></li>'; }).join('') + '</ol>' +
-            '<p class="small muted hm-bn">Ranked by best score, then time · ' + (lbYear ? 'this month&rsquo;s board appears once 5 students score ' + RANK_MIN + '%+' : 'resets on the 1st of every month') + '</p></div></section>' +
+            '</div></section>' +
         examCatalogue(exams) +
         '<section class="hm-strip"><h2>Prepare for companies like</h2><div class="marq"><div class="marq-in">' + COMPANY_STRIP.concat(COMPANY_STRIP).map(function (c, i) { return '<a class="chip" href="/career?company=' + encodeURIComponent(c) + '" data-link' + (i >= COMPANY_STRIP.length ? ' aria-hidden="true" tabindex="-1"' : '') + '>' + esc(c) + '</a>'; }).join('') + '</div></div></section>' +
         '<section class="hm-how"><h2>How it works</h2><ol class="hm-steps">' +
@@ -455,7 +455,7 @@
       rpc('college_board', { p_days: days }).then(function (cb) {
         var top = (cb && cb.top) || [];
         h('<div class="hub stack">' + crumbBar([['Home', '/'], ['Leaderboard', '']]) +
-          '<div><p class="eyebrow">Leaderboard</p><h1>Top colleges</h1><p class="muted">Average test score of each college\'s ranked students (at least 3 students, 20+ questions each).</p></div>' +
+          '<div><p class="eyebrow">Leaderboard</p><h1>Top colleges</h1><p class="muted">Average test score of each college\'s ranked students.</p></div>' +
           '<div class="lb-f"><div class="seg mini" role="group" aria-label="View"><a class="chip" href="/leaderboard?d=' + days + '" data-link aria-pressed="false">Students</a><a class="chip" href="/leaderboard?v=colleges&d=' + days + '" data-link aria-pressed="true">Colleges</a></div>' +
             '<div class="seg mini" role="group" aria-label="Period">' + [[30, 'This month'], [365, 'This year']].map(function (d) { return '<a class="chip" href="/leaderboard?v=colleges&d=' + d[0] + '" data-link aria-pressed="' + (days === d[0]) + '">' + d[1] + '</a>'; }).join('') + '</div></div>' +
           (top.length ? '<ol class="board lb-list">' + top.map(function (c) { return '<li class="' + (c.me ? 'me' : '') + '"><span class="bd-r">' + c.rank + '</span><span class="bd-n"><b>' + esc(c.name) + (c.me ? ' (your college)' : '') + '</b><span class="bd-c">' + c.students + ' students</span></span><span class="mono">' + c.pct + '%</span></li>'; }).join('') + '</ol>'
@@ -476,21 +476,21 @@
       var lb = r[0] || { top: [] }, cat = r[1] || [], top = lb.top || [];
       var url = function (d, s2) { return '/leaderboard?d=' + d + (s2 ? '&s=' + s2 : ''); };
       top = top.filter(function (b) { return b.pct >= RANK_MIN; }).slice(0, 10);
-      var fbNote = shown !== days && top.length ? '<p class="small muted">Only a few students are ranked ' + LB_NAME[days] + ' so far, so this shows the top students of ' + LB_NAME[shown] + '. Take a test to get on the board ' + LB_NAME[days] + '.</p>' : '';
+      var fbNote = '';
       var pod = top.slice(0, 3), rest = top.slice(3);
       var podHtml = pod.length ? '<div class="podium">' + [1, 0, 2].filter(function (i) { return pod[i]; }).map(function (i) { var b = pod[i];
         return '<div class="pod pod-' + (i + 1) + (b.me ? ' me' : '') + '"><span class="pod-m">' + (i + 1) + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.college || '') + '</small><span class="pod-s">' + b.pct + '%</span><small class="muted">' + b.tests + ' test' + (b.tests > 1 ? 's' : '') + '</small></div>'; }).join('') + '</div>' : '';
       var me = lb.me;
       h('<div class="hub stack">' + crumbBar([['Home', '/'], ['Leaderboard', '']]) +
-        '<div><p class="eyebrow">Leaderboard</p><h1>Top students</h1><p class="muted">First attempt of each test · at least 20 questions · ' + RANK_MIN + '% or more to be ranked.</p></div>' +
+        '<div><p class="eyebrow">Leaderboard</p><h1>Top students</h1><p class="muted">The best test scores on VKV Sir Test Lab.</p></div>' +
         '<div class="lb-f"><div class="seg mini" role="group" aria-label="View"><a class="chip" href="/leaderboard?d=' + days + '" data-link aria-pressed="true">Students</a><a class="chip" href="/leaderboard?v=colleges&d=' + days + '" data-link aria-pressed="false">Colleges</a></div><div class="seg mini" role="group" aria-label="Period">' + [[7, 'This week'], [30, 'This month'], [365, 'This year']].map(function (d) { return '<a class="chip" href="' + url(d[0], subj) + '" data-link aria-pressed="' + (days === d[0]) + '">' + d[1] + '</a>'; }).join('') + '</div>' +
           '<label class="lb-sel"><span class="small muted">Subject</span><select class="in" id="lb-s"><option value="">All subjects</option>' + cat.filter(function (x) { return (x.count || 0) >= READY; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === subj ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label></div>' +
         fbNote + (top.length ? podHtml + '<ol class="board lb-list" start="4">' + rest.map(function (b) { return '<li class="' + (b.me ? 'me' : '') + '"><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + (b.me ? ' (you)' : '') + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>'; }).join('') + '</ol>'
           : '<div class="card center"><p>No ranked students for this choice yet.</p><a class="btn" href="/test" data-link>Take a test</a></div>') +
         (rankShow(me) ? '<div class="lb-me mine card"><span>Your rank</span><b>#' + me.rank + '</b><span class="mono">' + me.pct + '%</span><span class="muted small">' + me.tests + ' tests · ' + me.qs + ' questions</span></div>'
-          : (session && !isGuest() ? '<div class="lb-me card"><span class="muted">Answer 20+ questions in tests this period to get your rank.</span><a class="btn small" href="/test" data-link>Take a test</a></div>'
+          : (session && !isGuest() ? '<div class="lb-me card"><span class="muted">Take a few tests to get your rank.</span><a class="btn small" href="/test" data-link>Take a test</a></div>'
             : '<div class="lb-me card"><span class="muted">Sign in and take tests to see your rank here.</span><a class="btn small" href="/login" data-link>Sign in</a></div>')) +
-        '<p class="small muted">Scores are smoothed so one lucky short test cannot top the board. Practice sessions do not count.</p></div>');
+        '</div>');
       var sel = document.getElementById('lb-s'); if (sel) sel.onchange = function () { go(url(days, sel.value)); };
     }).catch(function (e) { h('<div class="narrow card center"><p>' + esc(errMsg(e)) + '</p><button class="btn" onclick="location.reload()">Try again</button></div>'); });
   }
@@ -871,7 +871,7 @@
     if (!board || !board.length) return '';
     return '<section class="card" style="margin-top:24px"><h2>' + esc(title) + '</h2><ol class="board">' + board.map(function (b, i) {
       return '<li class="' + (b.me ? 'me' : '') + '"><span class="bd-r">' + (i + 1) + '</span><span class="bd-n"><b>' + esc(b.name) + (b.me ? ' (you)' : '') + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.pct + '%</span></li>';
-    }).join('') + '</ol><p class="small muted" style="margin-top:10px">Last 30 days &middot; first attempt of each test &middot; at least 20 questions answered &middot; full name with college. Scores are smoothed so one lucky short test cannot top the board.</p></section>';
+    }).join('') + '</ol><p class="small muted" style="margin-top:10px">Last 30 days &middot; first attempt of each test &middot; at least 20 questions answered &middot; full name with college.</p></section>';
   }
 
   /* ---------- login ---------- */
@@ -963,7 +963,7 @@
           var mm = function (x) { return x == null ? '' : Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); };
           n.insertAdjacentHTML('beforeend', '<section class="card"><div class="spread"><h2 style="margin:0">Today\'s leaderboard</h2><span class="small muted">' + d.total + ' taken today</span></div>' +
             (d.top && d.top.length ? '<ol class="board">' + d.top.map(function (b) { return '<li class="' + (b.me ? 'me' : '') + '"><span class="bd-r">' + b.rank + '</span><span class="bd-n"><b>' + esc(b.name) + (b.me ? ' (you)' : '') + '</b>' + (b.college ? '<span class="bd-c">' + esc(b.college) + '</span>' : '') + '</span><span class="mono">' + b.score + '/' + b.n + ' · ' + mm(b.secs) + '</span></li>'; }).join('') + '</ol>' : '<p class="muted">Be the first today.</p>') +
-            '<p class="small muted">Ranked by score, then time taken. First attempt only. A new paper opens at midnight.</p></section>');
+            '<p class="small muted">A new paper opens at midnight.</p></section>');
           if (d.taken) { var go0 = q('.tpage .btn.block, .narrow .btn.block'); if (go0) { go0.disabled = true; go0.textContent = rankShow(d.me) ? 'Done today: rank #' + d.me.rank + ' · come back tomorrow' : 'Done today · come back tomorrow'; } }
         }).catch(function () {}); }, 400);
       else if (t) setTimeout(function () { rpc('leaderboard', { p_subject: null, p_test: slug }).then(function (b) { var n = q('.narrow'); if (n && b && b.length) n.insertAdjacentHTML('beforeend', boardCard(b, 'Top performers in this test')); }).catch(function () {}); }, 600);
@@ -3289,7 +3289,7 @@
         if (!tok && session && !isGuest()) rpc('leaderboard_page', { p_days: 30, p_subject: null }).then(function (lb) {
           var h = res.querySelector('.res-h'); if (!h || !lb) return;
           h.insertAdjacentHTML('beforeend', rankShow(lb.me) ? '<p class="res-rank"><a href="/leaderboard" data-link>' + icon('trophy') + ' Your rank this month: <b>#' + lb.me.rank + '</b></a></p>'
-            : '<p class="res-rank muted small">Score ' + RANK_MIN + '% or more in tests (20+ questions) to see your rank.</p>');
+            : '<p class="res-rank muted small">Take a few more tests to see your rank.</p>');
         }).catch(function () {});
       })();
       var rv = q('.res'); if (rv) rv.insertAdjacentHTML('beforeend', '<p class="small muted" style="text-align:center;margin:4px 0 0">Questions are expert-prepared and double-checked. Although every answer is carefully reviewed, if you find any ambiguity in an answer or in the wording, use 🚩 <b>Report</b> on that question; our team reviews every report. <a href="/disclaimer" data-link>Terms of use</a></p>' + suggestBox());
@@ -3810,8 +3810,8 @@
     box.innerHTML = '<div class="spinner"></div>';
     rpc('admin_inbox').then(function (d) {
       var src = [
-        ['review', 'Questions waiting for review', 'Drafts the AI flagged or a teacher held back. Students do not see them.', '/admin?tab=questions&st=review', function (x) { return '<b>' + esc(x.id) + '</b> ' + esc(x.text) + (x.note ? '<br><span class="small muted">' + esc(x.note) + '</span>' : ''); }],
-        ['reported', 'Questions students reported', 'Thumbs-down or a flag on the current version. Fix the question or confirm the answer.', '/admin?tab=questions&st=reported', function (x) { return '<b>' + esc(x.id) + '</b> · ' + x.reports + ' report' + (x.reports > 1 ? 's' : '') + (x.flags ? ' (' + esc(x.flags) + ')' : '') + '<br><span class="small muted">' + esc(x.text) + '</span>'; }],
+        ['review', 'Questions waiting for review', 'Drafts the AI flagged or a teacher held back. Students do not see them.', '/admin?tab=questions&st=review', function (x) { return '<a href="/admin?tab=questions&st=review&q=' + encodeURIComponent(x.id) + '" data-link><b>' + esc(x.id) + '</b></a> ' + esc(x.text) + (x.note ? '<br><span class="small muted">' + esc(x.note) + '</span>' : ''); }],
+        ['reported', 'Questions students reported', 'Thumbs-down or a flag on the current version. Fix the question or confirm the answer.', '/admin?tab=questions&st=reported', function (x) { return '<a href="/admin?tab=questions&st=reported&q=' + encodeURIComponent(x.id) + '" data-link><b>' + esc(x.id) + '</b></a> · ' + x.reports + ' report' + (x.reports > 1 ? 's' : '') + (x.flags ? ' (' + esc(x.flags) + ')' : '') + '<br><span class="small muted">' + esc(x.text) + '</span>'; }],
         ['translations', 'Translations reported as wrong', 'Students tapped “Wrong translation?”.', null, function (x) { return '<b>' + esc(x.id) + '</b> · ' + esc(x.lang) + ' · ' + x.reports + ' report' + (x.reports > 1 ? 's' : '') + '<br><span class="small muted">' + esc(x.text) + '</span>'; }],
         ['suggestions', 'New suggestions', 'Requests for exams, subjects and topics.', '/admin?tab=suggest', function (x) { return '<span class="pill">' + esc(x.kind) + '</span> ' + esc(x.text); }],
         ['interview', 'Interview questions sent by students', 'Approve to show them in Job Prep.', '/admin/iq-reports', function (x) { return esc(x.text); }]
@@ -3863,7 +3863,7 @@
   var QSTAT = [['reported', 'Student reports'], ['review', 'Auto-paused'], ['draft', 'New drafts'], ['active', 'Live'], ['retired', 'Retired']];
   var FLAGNAME = { no_correct: 'No correct option', multiple_correct: 'Multiple correct', missing_data: 'Missing data', hard_language: 'Hard language', typo: 'Typo', out_of_syllabus: 'Out of syllabus' };
   function admQuestions(box) {
-    var st = new URLSearchParams(location.search).get('st') || 'draft', search = '', list = [], picked = {};
+    var st = new URLSearchParams(location.search).get('st') || 'draft', search = new URLSearchParams(location.search).get('q') || '', list = [], picked = {};
     function load() {
       box.innerHTML = '<div class="spinner"></div>';
       rpc('admin_questions', { p_status: st, p_subject: null, p_search: search || null }).then(function (r) { list = r; picked = {}; draw(); }).catch(function (e) { box.innerHTML = '<p class="err">' + esc(errMsg(e)) + '</p>'; });
