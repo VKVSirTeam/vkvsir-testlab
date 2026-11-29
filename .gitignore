@@ -1,1 +1,5 @@
 .claude/
+
+# YouTube API secrets (local only)
+youtube/client_secret*.json
+youtube/token.json

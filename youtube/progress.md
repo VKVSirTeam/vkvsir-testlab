@@ -1,0 +1,30 @@
+# YouTube update progress (Automobile Engineering series)
+
+## Uniform format (use for every video)
+- **Title:** `{Search phrase} in Hindi | Automobile Lec N | VKV Sir`, max 100 characters.
+- **Description, line 1:** what shows in share previews and before "...more". A one-line hook, then `Free test, notes & PDFs 👉 https://test.vkvsir.com/p/ae/{unit}`.
+  Never send people to vkvsir.com for PDFs. Notes and PDFs live on test.vkvsir.com.
+- **Description, rest:**
+  - 📘 what the lecture covers
+  - 🧠 testing-effect line
+  - 🎯 who it's for
+  - ⏮ / ⏭ previous and next links
+  - the short course list
+  - the brand block: Vinod Kumar Verma, ECA/GECA, BTU, RTU, Technical Education Rajasthan; test.vkvsir.com, www.vkvsir.com and the subscribe link
+- **Tags:** 500 characters max in total.
+- **Unit links:**
+  - Lec 1 → /p/ae
+  - Lec 2–9 → /p/ae/2
+  - Lec 10–12 → /p/ae/3
+  - Lec 13–17 → /p/ae/4
+  - Lec 18–28 → /p/ae/5
+  - Lec 29–34 → /p/ae/6
+  - Lec 35–37 → /p/ae/7
+
+## Status (29 Nov 2026)
+The whole Automobile Engineering series (all 41 videos, Lec 1 to 37B) is in the uniform format.
+- 18 lectures were updated through vidIQ.
+- 23 were updated with the free YouTube API: `python youtube/yt.py update youtube/ae_batch3.json` (descriptions are built by `youtube/gen_ae.py`).
+
+Still in the older style: Carpentry Tools and Seasoning of Timber. Their test link is on line 2, not line 1.
+Next: the other playlists (Workshop/MPWS, Hybrid & Electric Vehicles, others). List them with `python youtube/yt.py list`.
