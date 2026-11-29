@@ -1510,6 +1510,22 @@
         '<p class="small muted center">Your exam or university missing? <a href="' + (session ? '/me#suggest' : '/login?next=/me') + '" data-link>Request it</a> and we will map it.</p></div>');
     }).catch(function (e) { h('<div class="card narrow center"><p>' + esc(errMsg(e)) + '</p></div>'); });
   }
+  var QUAL = { '10th': '10th pass', '12th': '12th pass', iti: 'ITI', diploma: 'Diploma', grad: 'Graduate (any)', 'grad-engg': 'Engineering graduate', pg: 'Post-graduate' };
+  function examProfile(p) {
+    if (!p) return '';
+    var t = p.tags || {}, ph = p.physical;
+    var chips = [['🎓', QUAL[t.min_qual] || t.min_qual], ['📅', t.age && t.age[1] < 99 ? 'Age ' + t.age[0] + '–' + t.age[1] + '*' : 'No upper age limit'],
+      ['📝', t.final_year ? 'Final-year students can apply' : 'Degree/result needed before applying'], ['🏃', ph ? 'Physical / medical standards' : 'No physical test'], ['🏛️', t.post_level || '']].filter(function (c) { return c[1]; });
+    function box(ic, h, v) { if (!v) return ''; if (Array.isArray(v)) v = '<ul>' + v.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; else v = '<p>' + esc(v) + '</p>'; return '<div class="xp-b"><h3>' + ic + ' ' + h + '</h3>' + v + '</div>'; }
+    var off = p.official ? String(p.official).split(' · ').map(function (u) { return /^https?:/.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\//, '')) + '</a>' : esc(u); }).join(' · ') : '';
+    return '<details class="card xprof" open><summary><h2>Who can apply and how to prepare</h2><span class="muted small">Eligibility, age, physical standards, pattern, calendar and career</span></summary>' +
+      '<div class="xp-chips">' + chips.map(function (c) { return '<span class="pill">' + c[0] + ' ' + esc(c[1]) + '</span>'; }).join('') + '</div>' +
+      '<div class="xp-g">' + box('🎓', 'Eligibility', p.eligibility) + box('📅', 'Age and relaxation', p.age) + box('🧭', 'Which stream has an edge', p.stream_edge) +
+        box('🏃', 'Physical and medical', ph || 'No physical test. Normal medical fitness may be checked at joining.') + box('🧠', 'Skills and subjects that help', p.skills) + box('💪', 'Qualities that help', p.qualities) +
+        box('🪜', 'Selection stages', p.stages) + box('📊', 'Marks and paper pattern', p.marks) + box('🗓️', 'Usual calendar', p.calendar) + box('💼', 'Posts and career', p.career) + '</div>' +
+      (off ? '<p class="small xp-off">🔗 Official source: ' + off + '</p>' : '') +
+      '<p class="xp-note small">⚠️ <b>For guidance only.</b> Eligibility, age limits, relaxations, physical standards, syllabus, marks, dates and the gap between form and exam change from one notification to the next. Always check the latest official notification before you apply.</p></details>';
+  }
   function viewExamIndex(id) {
     if (id === 'btu-me') return go('/e/btech-me', true);
     setNav('exams'); loading();
@@ -1555,6 +1571,7 @@
         '<div class="card xhero"><span class="xorg">' + esc(e.org) + ' · ' + esc(e.branch || '') + '</span><h1>' + esc(e.title) + '</h1><p class="muted">' + esc(e.description || '') + '</p>' +
         '<div class="xfacts">' + (e.pattern ? '<div><small>Pattern</small><b>' + esc(e.pattern) + '</b></div>' : '') + (e.numericals ? '<div><small>Numericals</small><b>' + esc(e.numericals) + '</b></div>' : '') + (e.level_note ? '<div><small>Difficulty</small><b>' + esc(e.level_note) + '</b></div>' : '') + '</div>' +
         '<p class="small muted" style="margin:10px 0 0">Tap a section to see its units and topics. Items marked <span class="xb soon">Coming soon</span> are being prepared, and new questions are added every day, so check back soon.</p></div>' +
+        examProfile(e.profile) +
         secs.map(function (s, i) {
           var its = s.items || [], ready = its.filter(function (t) { return t.subject_id && t.count >= READY; }).length;
           return '<details class="xs"' + (i < 2 ? ' open' : '') + '><summary><span class="xsn">' + (i + 1) + '</span><span class="xit"><b>' + esc(s.name) + '</b>' + (s.note ? '<small class="muted">' + esc(s.note) + '</small>' : '') + '</span>' +

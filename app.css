@@ -2139,3 +2139,13 @@ body.has-selbar .hub{padding-bottom:84px}
 .board .bd-open{opacity:.55}.hm-bn{margin:10px 0 0}.hm-board{display:flex;flex-direction:column}.hm-bn{margin-top:auto;padding-top:10px}
 .hm-ch .chip{font-size:12.5px;padding:6px 7px;gap:4px}
 @media (max-width:600px){.hm-f{padding:14px}.hm-ch{gap:6px}.hm-ch .chip{font-size:12px;padding:5px 6px;gap:3px;border-radius:10px}}
+
+/* exam profile */
+.xprof summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.xprof summary::-webkit-details-marker{display:none}.xprof h2{margin:0;font-size:1.15rem}
+.xp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.xp-g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.xp-b{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft,transparent)}.xp-b h3{margin:0 0 6px;font-size:.95rem}.xp-b p,.xp-b ul{margin:0;font-size:.9rem;line-height:1.5}.xp-b ul{padding-left:18px}
+.xp-off{margin:12px 0 0;word-break:break-word}.xp-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fef3c7;color:#78350f}
+:root[data-theme="dark"] .xp-note{background:#3b2f0b;color:#fde68a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xp-note{background:#3b2f0b;color:#fde68a}}
+@media (max-width:700px){.xp-g{grid-template-columns:1fr}}

@@ -60,7 +60,7 @@ function page(path, title, desc, body, ld, alt) {
   return path;
 }
 
-const [exams, tests, cat] = await Promise.all([rpc('exam_list'), rpc('list_tests'), rpc('catalog')]);
+const [exams, tests, cat, prof] = await Promise.all([rpc('exam_list'), rpc('list_tests'), rpc('catalog'), rpc('exam_profiles').catch(() => ({}))]);
 for (const d of ['e', 't', 'p', 'hi']) if (existsSync(join(ROOT, d))) rmSync(join(ROOT, d), { recursive: true });
 const live = cat.filter((s) => (s.count || 0) >= 18);
 const total = cat.reduce((a, s) => a + (s.count || 0), 0);
@@ -114,11 +114,23 @@ const fixed = [
 for (const [p, t, d] of fixed) urls.push(page(p, t, d, `<h1>${esc(t)}</h1><p>${esc(d)}</p>`, [ORG, crumbs([['Home', '/'], [t, p]])]));
 
 /* ---------- exams ---------- */
+const PROF_KEYS = [['eligibility', 'Who can apply'], ['age', 'Age limit and relaxation'], ['stream_edge', 'Which stream has an edge'], ['physical', 'Physical and medical standards'], ['skills', 'Skills that help'], ['qualities', 'Qualities that help'], ['stages', 'Selection stages'], ['marks', 'Marks and paper pattern'], ['calendar', 'Usual calendar'], ['career', 'Posts and career']];
+const txt = (v) => Array.isArray(v) ? v.join('; ') : String(v || '');
+function profHtml(p) {
+  if (!p) return '';
+  return '<h2>Eligibility, pattern and career (for guidance only)</h2>' + PROF_KEYS.filter(([k]) => p[k]).map(([k, h]) => `<h3>${esc(h)}</h3><p>${esc(txt(p[k]))}</p>`).join('') +
+    '<p><i>For guidance only: always check the latest official notification for exact eligibility, dates, syllabus and standards.</i></p>';
+}
+function profFaq(title, p) {
+  if (!p) return [];
+  const qs = [['eligibility', `Who is eligible for ${title}?`], ['age', `What is the age limit for ${title}?`], ['marks', `What is the exam pattern of ${title}?`], ['calendar', `When is ${title} usually held?`], ['physical', `Is there a physical test in ${title}?`]];
+  return [{ '@type': 'FAQPage', mainEntity: qs.map(([k, q]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: k === 'physical' && !p[k] ? 'No physical test is part of selection; normal medical fitness may be checked.' : txt(p[k]) } })) }];
+}
 for (const e of exams) {
   const t = /mock|test/i.test(e.title) ? e.title : `${e.title} Mock Test ${YEAR} Free`;
   const d = clip(`Free ${e.title} mock test ${YEAR}: ${e.description || ''} Topic-wise practice, full tests, explanations, easy to tough levels.`, 158);
-  urls.push(page('/e/' + e.id, t, d, `<h1>${esc(e.title)}: free mock tests and syllabus-wise practice</h1><p>${esc(e.description || '')}</p>${e.pattern ? `<p><b>Pattern:</b> ${esc(e.pattern)}</p>` : ''}<p>Open a section to practise its topics or take a timed test with answers and explanations.</p>`,
-    [ORG, crumbs([['Home', '/'], ['Exams', '/exams'], [e.title, '/e/' + e.id]]), { '@type': 'Course', name: `${e.title} preparation`, description: d, provider: { '@id': ORG['@id'] }, isAccessibleForFree: true, inLanguage: 'en-IN',
+  urls.push(page('/e/' + e.id, t, d, `<h1>${esc(e.title)}: free mock tests and syllabus-wise practice</h1><p>${esc(e.description || '')}</p>${e.pattern ? `<p><b>Pattern:</b> ${esc(e.pattern)}</p>` : ''}<p>Open a section to practise its topics or take a timed test with answers and explanations.</p>${profHtml(prof[e.id])}`,
+    [ORG, crumbs([['Home', '/'], ['Exams', '/exams'], [e.title, '/e/' + e.id]]), ...profFaq(e.title, prof[e.id]), { '@type': 'Course', name: `${e.title} preparation`, description: d, provider: { '@id': ORG['@id'] }, isAccessibleForFree: true, inLanguage: 'en-IN',
       offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT1H' } }], HI_EX[e.id] ? { en: '/e/' + e.id, hi: '/hi/e/' + e.id } : null));
 }
 /* ---------- ready-made tests ---------- */
