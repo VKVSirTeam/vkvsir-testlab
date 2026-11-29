@@ -518,18 +518,18 @@
   }
 
   var EXAM_CAT = [
-    ['N', '📝', 30, 'SSC exams', [['ssc-cgl', 'SSC CGL'], ['ssc-chsl', 'SSC CHSL'], ['ssc-mts', 'SSC MTS'], [0, 'SSC GD Constable'], [0, 'SSC CPO (SI)'], [0, 'SSC Stenographer'], [0, 'SSC Selection Post'], [0, 'SSC JHT']]],
-    ['N', '🏦', 210, 'Banking & insurance', [['bank-po', 'Bank PO (SBI / IBPS)'], ['bank-clerk', 'Bank Clerk (SBI / IBPS)'], [0, 'IBPS RRB'], [0, 'RBI Grade B'], [0, 'RBI Assistant'], [0, 'LIC AAO / ADO'], [0, 'NABARD Grade A'], [0, 'SEBI Grade A']]],
-    ['N', '🚆', 0, 'Railways', [['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['rrb-alp', 'RRB ALP'], ['rpf', 'RPF Constable & SI'], [0, 'RRB Technician'], [0, 'Metro Rail exams']]],
-    ['N', '🏛️', 265, 'UPSC & State PSC', [['state-psc-pre', 'State PSC Prelims'], ['state-subordinate', 'State Subordinate'], [0, 'UPSC Civil Services'], [0, 'UPSC CAPF'], [0, 'UPSC EPFO'], [0, 'RPSC / UPPSC / BPSC / MPPSC']]],
-    ['N', '🎖️', 120, 'Defence & police', [['state-police', 'State Police Constable & SI'], [0, 'NDA'], [0, 'CDS'], [0, 'AFCAT'], [0, 'Agniveer'], [0, 'Territorial Army']]],
-    ['N', '🍎', 330, 'Teaching & entrance', [[0, 'CTET'], [0, 'State TET'], [0, 'KVS / NVS'], [0, 'DSSSB'], [0, 'UGC NET (Paper 1)'], [0, 'CUET (General Test)'], [0, 'CLAT'], [0, 'IPMAT']]],
-    ['T', '🎓', 225, 'GATE (all branches)', [['gate-me', 'GATE Mechanical'], ['gate-ce', 'GATE Civil'], ['gate-ee', 'GATE Electrical'], ['gate-ec', 'GATE Electronics'], ['gate-cs', 'GATE CS & IT'], ['gate-in', 'GATE Instrumentation'], [0, 'GATE Production'], [0, 'GATE Chemical']]],
-    ['T', '🏗️', 35, 'ESE, PSU & Junior Engineer', [['ese-me', 'ESE / IES Mechanical'], ['ssc-je-me', 'SSC JE Mechanical'], ['ssc-je-ce', 'SSC JE Civil'], ['ssc-je-ee', 'SSC JE Electrical'], ['rrb-je-me', 'RRB JE'], ['jen-me', 'State JEN'], ['state-ae-me', 'State AE'], [0, 'NTPC / BHEL / ONGC / IOCL / GAIL'], [0, 'SAIL / Coal India / PowerGrid']]],
-    ['T', '🚀', 250, 'Space, defence & research', [['space-defence-ta-me', 'ISRO / DRDO technical'], ['sci-eng-me', 'Scientist / Engineer'], [0, 'BARC OCES'], [0, 'NPCIL'], [0, 'HAL / BEL']]],
-    ['T', '🔧', 25, 'ITI, diploma & transport', [['iti-apprentice-me', 'ITI / Apprentice'], ['rto-mvi', 'RTO / MVI'], [0, 'Polytechnic entrance'], [0, 'Diploma semester exams'], [0, 'NCVT trade tests']]],
+    ['N', '📝', 30, 'SSC exams', [['ssc-cgl', 'SSC CGL'], ['ssc-chsl', 'SSC CHSL'], ['ssc-mts', 'SSC MTS'], ['ssc-gd', 'SSC GD Constable'], ['ssc-cpo', 'SSC CPO (SI)'], ['ssc-steno', 'SSC Stenographer'], ['ssc-selection-post', 'SSC Selection Post'], [0, 'SSC JHT']]],
+    ['N', '🏦', 210, 'Banking & insurance', [['bank-po', 'Bank PO (SBI / IBPS)'], ['bank-clerk', 'Bank Clerk (SBI / IBPS)'], ['ibps-rrb', 'IBPS RRB'], [0, 'RBI Grade B'], ['rbi-assistant', 'RBI Assistant'], ['lic-aao', 'LIC AAO / ADO'], [0, 'NABARD Grade A'], [0, 'SEBI Grade A']]],
+    ['N', '🚆', 0, 'Railways', [['rrb-ntpc', 'RRB NTPC'], ['rrb-group-d', 'RRB Group D'], ['rrb-alp', 'RRB ALP'], ['rpf', 'RPF Constable & SI'], ['rrb-alp', 'RRB Technician'], [0, 'Metro Rail exams']]],
+    ['N', '🏛️', 265, 'UPSC & State PSC', [['state-psc-pre', 'State PSC Prelims'], ['state-subordinate', 'State Subordinate'], ['upsc-cse', 'UPSC Civil Services'], ['upsc-capf', 'UPSC CAPF'], [0, 'UPSC EPFO'], ['state-psc-pre', 'RPSC / UPPSC / BPSC / MPPSC']]],
+    ['N', '🎖️', 120, 'Defence & police', [['state-police', 'State Police Constable & SI'], [0, 'NDA'], ['cds', 'CDS'], ['afcat', 'AFCAT'], ['agniveer', 'Agniveer'], ['territorial-army', 'Territorial Army']]],
+    ['N', '🍎', 330, 'Teaching & entrance', [[0, 'CTET'], [0, 'State TET'], [0, 'KVS / NVS'], [0, 'DSSSB'], [0, 'UGC NET (Paper 1)'], ['cuet-gt', 'CUET (General Test)'], [0, 'CLAT'], ['ipmat', 'IPMAT']]],
+    ['T', '🎓', 225, 'GATE (all branches)', [['gate-me', 'GATE Mechanical'], ['gate-ce', 'GATE Civil'], ['gate-ee', 'GATE Electrical'], ['gate-ec', 'GATE Electronics'], ['gate-cs', 'GATE CS & IT'], ['gate-in', 'GATE Instrumentation'], ['gate-pi', 'GATE Production'], [0, 'GATE Chemical']]],
+    ['T', '🏗️', 35, 'ESE, PSU & Junior Engineer', [['ese-me', 'ESE / IES Mechanical'], ['ssc-je-me', 'SSC JE Mechanical'], ['ssc-je-ce', 'SSC JE Civil'], ['ssc-je-ee', 'SSC JE Electrical'], ['rrb-je-me', 'RRB JE'], ['jen-me', 'State JEN'], ['state-ae-me', 'State AE'], ['psu-gate-me', 'NTPC / BHEL / ONGC / IOCL / GAIL'], ['psu-own-me', 'SAIL / Coal India / PowerGrid']]],
+    ['T', '🚀', 250, 'Space, defence & research', [['space-defence-ta-me', 'ISRO / DRDO technical'], ['sci-eng-me', 'Scientist / Engineer'], ['barc-oces', 'BARC OCES'], ['npcil-me', 'NPCIL'], ['hal-bel-me', 'HAL / BEL']]],
+    ['T', '🔧', 25, 'ITI, diploma & transport', [['iti-apprentice-me', 'ITI / Apprentice'], ['rto-mvi', 'RTO / MVI'], ['polytechnic-entrance', 'Polytechnic entrance'], ['diploma-me', 'Diploma semester exams'], ['ncvt-me', 'NCVT trade tests']]],
     ['T', '📚', 280, 'B.Tech university syllabus', [['btech-common', 'First year (all branches)'], ['btech-labs', 'First-year labs'], ['btech-me', 'Mechanical'], ['btech-ce', 'Civil'], ['btech-ee', 'Electrical'], ['btech-ec', 'Electronics'], ['btech-cs', 'Computer Science'], ['btech-in', 'Instrumentation']]],
-    ['T', '💼', 185, 'Campus placement', [['placement-it', 'IT companies (aptitude + coding)'], ['placement-core-me', 'Core engineering companies'], [0, 'Bank & finance companies'], [0, 'Consulting & analytics']]]
+    ['T', '💼', 185, 'Campus placement', [['placement-it', 'IT companies (aptitude + coding)'], ['placement-core-me', 'Core engineering companies'], ['placement-bank', 'Bank & finance companies'], ['placement-consult', 'Consulting & analytics']]]
   ];
   function examCatalogue(exams) {
     var live = {}; (exams || []).forEach(function (e) { live[e.id] = e; });
