@@ -28,3 +28,14 @@ The whole Automobile Engineering series (all 41 videos, Lec 1 to 37B) is in the 
 
 Still in the older style: Carpentry Tools and Seasoning of Timber. Their test link is on line 2, not line 1.
 Next: the other playlists (Workshop/MPWS, Hybrid & Electric Vehicles, others). List them with `python youtube/yt.py list`.
+
+## Workshop / Manufacturing (29 Nov 2026): done
+15 videos via `gen_ws.py` → `ws_batch.json`. Each one links its matching first-year lab unit (/p/lws/N) or /p/mp/3 for welding theory.
+
+## Still to do, in order
+1. Hybrid & Electric Vehicles series (Lec 2, 3, 4, 6, 7, 9, 10, 11, 12–20; Dr36bYExxio, 2jipbi5T7qQ, 3emzFv7EBOY)
+2. Machine drawing / AutoCAD / orthographic, Product Design & Launching lectures, seminars, projects, creativity/interview talks
+3. Skip personal and family videos (dance, birthdays, VID_ files and the like). Skip the college-fee and admission videos unless the owner asks.
+
+## After all teaching videos are done: ask the owner
+"Shall we add test questions built from each video's content?" (Verify each one against the fundamentals before adding it.)
