@@ -33,9 +33,15 @@ Next: the other playlists (Workshop/MPWS, Hybrid & Electric Vehicles, others). L
 15 videos via `gen_ws.py` → `ws_batch.json`. Each one links its matching first-year lab unit (/p/lws/N) or /p/mp/3 for welding theory.
 
 ## Still to do, in order
-1. Hybrid & Electric Vehicles series (Lec 2, 3, 4, 6, 7, 9, 10, 11, 12–20; Dr36bYExxio, 2jipbi5T7qQ, 3emzFv7EBOY)
 2. Machine drawing / AutoCAD / orthographic, Product Design & Launching lectures, seminars, projects, creativity/interview talks
 3. Skip personal and family videos (dance, birthdays, VID_ files and the like). Skip the college-fee and admission videos unless the owner asks.
 
 ## After all teaching videos are done: ask the owner
 "Shall we add test questions built from each video's content?" (Verify each one against the fundamentals before adding it.)
+
+## 29 Nov 2026 (later)
+- New study-tip line (simple English, no research citation): "✍️ Watched it? Now try the free quiz. If you can answer, you've truly learnt it; if not, you know exactly what to revise."
+- Audience lines are now open-ended ("…students of any university … and similar exams in India and abroad"). Titles no longer name specific universities. RTU/BTU stay in the tags and the keyword block only.
+- `patch_lines.py` applied both changes to the 56 published Automobile and Workshop videos.
+- Hybrid & Electric Vehicles (17 lectures + the EV career video) done via `gen_hev.py`. Each keeps its original write-up and links to /p/ae/9.
+- HEV Lec 12–20 have generic titles because their content isn't described anywhere. Ask the owner for the topics, or read their auto-captions to name them.

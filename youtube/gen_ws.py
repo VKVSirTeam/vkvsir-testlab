@@ -84,8 +84,10 @@ for vid, (title, hook, path, covers, tag, tags, extra) in V.items():
         nav = ' · '.join(x for x in (a, b) if x) + '\n'
     first = hook if 'test.vkvsir.com' in hook else f"{hook} Free test, notes & PDFs 👉 https://test.vkvsir.com{path}"
     d = (f"{first}\n\n📘 In this video: {covers}\n"
-         "🧠 Watching builds understanding; answering questions makes it stick (testing effect, Roediger & Karpicke 2006). Take the 5-minute quiz right after the video.\n"
-         "🎯 For: B.Tech 1st year workshop (MPWS), ITI, diploma, polytechnic, SSC JE, RRB JE\n" + nav +
+         "✍️ Watched it? Now try the free quiz. If you can answer, you've truly learnt it; if not, you know exactly what to revise.
+"
+         "🎯 For: first-year engineering, diploma, ITI & polytechnic students of any university, technical exam aspirants and anyone learning workshop skills
+" + nav +
          (f"\n{extra}\n" if extra else '') +
          "\n🛠️ Workshop Practice series by VKV Sir\n" + '\n'.join(f"{n} https://youtu.be/{v}" for n, v in PLAYLIST) + "\n\n"
          "Vinod Kumar Verma (VKV Sir, Verma Sir, Vinod Sir) · Govt. Engineering College Ajmer (ECA / GECA) · BTU · RTU · Technical Education Rajasthan, India\n"

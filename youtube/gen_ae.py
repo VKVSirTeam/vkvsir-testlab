@@ -22,7 +22,7 @@ def unit(n):
 
 # id: (title, hook line, covers, hashtag, tags)
 V = {
- 'ilh8bnzvm8Q': ('Automobile Engineering Full Course in Hindi | Lec 1 Introduction & Syllabus | RTU BTU | VKV Sir', 'Starting Automobile Engineering? The whole subject mapped in 15 minutes.', 'what automobile engineering covers, course objectives and outcomes, the full syllabus unit by unit, and how to prepare for RTU, BTU, AKTU and diploma exams.', 'AutomobileEngineering', ['automobile engineering', 'automobile engineering full course', 'automobile engineering in hindi', 'introduction to automobile engineering', 'automobile engineering syllabus', 'automobile engineering mcq', 'vinod kumar verma', 'engineering college ajmer', 'geca']),
+ 'ilh8bnzvm8Q': ('Automobile Engineering Full Course in Hindi | Lec 1 Introduction & Syllabus | VKV Sir', 'Starting Automobile Engineering? The whole subject mapped in 15 minutes.', 'what automobile engineering covers, course objectives and outcomes, the full syllabus unit by unit, and how to prepare for RTU, BTU, AKTU and diploma exams.', 'AutomobileEngineering', ['automobile engineering', 'automobile engineering full course', 'automobile engineering in hindi', 'introduction to automobile engineering', 'automobile engineering syllabus', 'automobile engineering mcq', 'vinod kumar verma', 'engineering college ajmer', 'geca']),
  'rKfN3d3MP7o': ('Chassis Layout & Types of Chassis Frames in Hindi | Automobile Engineering Lec 2 | VKV Sir', 'Where do the engine, gearbox and axles sit, and why? Chassis layout & frame types.', 'chassis layout, and every type of frame: conventional ladder, integral (monocoque) and semi-integral, with simple diagrams.', 'ChassisFrame', ['chassis layout', 'types of chassis frame', 'chassis frame in hindi', 'conventional chassis frame', 'monocoque chassis', 'ladder frame']),
  'NrMQSkeu-3Y': ('Functions of Chassis Frame & Loads on Frame | Forward Control Layouts | Automobile Lec 3 | VKV Sir', 'What must a chassis frame carry, and how is it built to survive?', 'functions of the frame, loads and forces acting on it, and conventional, semi-forward and full-forward control layouts.', 'ChassisFrame', ['functions of chassis frame', 'loads on chassis frame', 'semi forward control chassis', 'full forward control chassis', 'chassis frame construction', 'eca', 'geca']),
  'GBHIBB08S3c': ('Materials Used in Automobiles & Unit 1 Revision | Automobile Engineering Lec 4 in Hindi | VKV Sir', 'Why steel for the chassis, aluminium for the head, plastic for the bumper?', 'materials used in automobiles from early cars to today, plus a quick revision of the whole chassis & frame unit.', 'AutomotiveMaterials', ['materials used in automobiles', 'automobile materials', 'automotive materials', 'materials used in car body', 'automobile engineering revision']),
@@ -55,8 +55,10 @@ for vid, (title, hook, covers, tag, tags) in V.items():
     nxt = f"⏭ Lec {COURSE[i+1][0]} {COURSE[i+1][1]} https://youtu.be/{COURSE[i+1][2]}" if i + 1 < len(COURSE) else ''
     d = (f"{hook} Free test, notes & PDFs 👉 https://test.vkvsir.com/p/ae{unit(n)}\n\n"
          f"📘 In this lecture: {covers}\n"
-         "🧠 Watching builds understanding; answering questions makes it stick (testing effect, Roediger & Karpicke 2006). Take the 5-minute quiz right after the video.\n"
-         "🎯 For: B.Tech/diploma automobile & mechanical, ITI, SSC JE, RRB JE, RTO/MVI\n"
+         "✍️ Watched it? Now try the free quiz. If you can answer, you've truly learnt it; if not, you know exactly what to revise.
+"
+         "🎯 For: B.Tech, diploma & ITI students of any university, plus GATE, SSC JE, RRB JE, state AE/JE, RTO/MVI and similar technical exams in India and abroad
+"
          + ' · '.join(x for x in (prev, nxt) if x) + "\n\n"
          "🚗 Automobile Engineering Full Course by VKV Sir\n" + '\n'.join(f"{a} {b} https://youtu.be/{c}" for a, b, c in COURSE) + "\n\n"
          "Vinod Kumar Verma (VKV Sir, Verma Sir, Vinod Sir) · Govt. Engineering College Ajmer (ECA / GECA) · BTU · RTU · Technical Education Rajasthan, India\n"
