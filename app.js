@@ -213,6 +213,7 @@
     if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
     var hl0 = document.querySelector('.hdr-lang'); if (hl0) hl0.remove();
     var p = location.pathname.replace(/\/+$/, '') || '/';
+    if (/^\/hi(\/|$)/.test(p)) { p = p.replace(/^\/hi/, '') || '/'; try { if (!localStorage.getItem('vkv-lang')) localStorage.setItem('vkv-lang', 'hi'); } catch (e) {} }
     selBar(p);
     var m;
     if (p === '/') return viewHome();

@@ -37,7 +37,7 @@ const nav = '<nav class="seo-nav"><a href="/">Home</a> · <a href="/practice">Pr
 const base = readFileSync(join(ROOT, 'index.html'), 'utf8')
   .replace(/<main id="view" class="view" tabindex="-1">[\s\S]*?<\/main>/, '<main id="view" class="view" tabindex="-1"></main>')
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, '');
-function page(path, title, desc, body, ld) {
+function page(path, title, desc, body, ld, alt) {
   const url = SITE + path;
   const full = title.includes(BRAND) ? title : `${title} | ${BRAND}`;
   let h = base
@@ -51,6 +51,8 @@ function page(path, title, desc, body, ld) {
   h = h.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, '');
   if (ld) h = h.replace('</head>', `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [].concat(ld) }).replace(/</g, '\\u003c')}</script>\n</head>`);
+  if (alt) h = h.replace('</head>', `<link rel="alternate" hreflang="en-IN" href="${SITE}${alt.en}">\n<link rel="alternate" hreflang="hi-IN" href="${SITE}${alt.hi}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${alt.en}">\n</head>`);
+  if (alt && alt.hi === path) h = h.replace('<html lang="en">', '<html lang="hi">').replace('content="en_IN"', 'content="hi_IN"');
   if (body) h = h.replace('<main id="view" class="view" tabindex="-1"></main>', `<main id="view" class="view" tabindex="-1"><div class="seo">${body}${nav}</div></main>`);
   const file = path === '/' ? join(ROOT, 'index.html') : join(ROOT, path.slice(1) + '.html');
   mkdirSync(dirname(file), { recursive: true });
@@ -59,10 +61,18 @@ function page(path, title, desc, body, ld) {
 }
 
 const [exams, tests, cat] = await Promise.all([rpc('exam_list'), rpc('list_tests'), rpc('catalog')]);
-for (const d of ['e', 't', 'p']) if (existsSync(join(ROOT, d))) rmSync(join(ROOT, d), { recursive: true });
+for (const d of ['e', 't', 'p', 'hi']) if (existsSync(join(ROOT, d))) rmSync(join(ROOT, d), { recursive: true });
 const live = cat.filter((s) => (s.count || 0) >= 18);
 const total = cat.reduce((a, s) => a + (s.count || 0), 0);
 const urls = [];
+
+/* ---------- Hindi names (used for Hindi pages and hreflang pairs) ---------- */
+const HI_EX = { 'ssc-cgl': 'एसएससी सीजीएल', 'ssc-chsl': 'एसएससी सीएचएसएल', 'ssc-mts': 'एसएससी एमटीएस', 'rrb-ntpc': 'आरआरबी एनटीपीसी', 'rrb-group-d': 'रेलवे ग्रुप डी', 'rrb-alp': 'आरआरबी एएलपी', 'rpf': 'आरपीएफ कांस्टेबल और एसआई',
+  'bank-po': 'बैंक पीओ', 'bank-clerk': 'बैंक क्लर्क', 'state-police': 'राज्य पुलिस कांस्टेबल', 'state-psc-pre': 'राज्य पीएससी प्रारंभिक', 'state-subordinate': 'राज्य अधीनस्थ सेवा',
+  'ssc-je-me': 'एसएससी जेई मैकेनिकल', 'ssc-je-ce': 'एसएससी जेई सिविल', 'ssc-je-ee': 'एसएससी जेई इलेक्ट्रिकल', 'rrb-je-me': 'आरआरबी जेई', 'jen-me': 'जेईएन मैकेनिकल', 'iti-apprentice-me': 'आईटीआई / अप्रेंटिस', 'rto-mvi': 'आरटीओ / एमवीआई',
+  'gate-me': 'गेट मैकेनिकल', 'gate-ce': 'गेट सिविल', 'gate-ee': 'गेट इलेक्ट्रिकल', 'gate-ec': 'गेट इलेक्ट्रॉनिक्स', 'gate-cs': 'गेट कंप्यूटर साइंस', 'gate-in': 'गेट इंस्ट्रुमेंटेशन' };
+const HI_SUB = { LR: 'रीजनिंग', QA: 'गणित / क्वांटिटेटिव एप्टीट्यूड', VA: 'अंग्रेज़ी', GKS: 'सामान्य ज्ञान (जीके)', GSC: 'सामान्य विज्ञान', CA: 'करंट अफेयर्स', GHI: 'भारतीय इतिहास', GPO: 'भारतीय राजव्यवस्था', GGE: 'भारत का भूगोल', GEC: 'भारतीय अर्थव्यवस्था' };
+const HI_TAIL = 'हल और व्याख्या सहित, आसान से कठिन स्तर, हिंदी में प्रश्न पढ़ने की सुविधा। पूरी तरह मुफ़्त।';
 
 /* ---------- home ---------- */
 const nonTech = exams.filter((e) => !(e.kind === 'university' || (e.branch && !/^(general|all)/i.test(e.branch))));
@@ -86,7 +96,7 @@ const homeLd = [ORG,
     potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: SITE + '/practice?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } },
   { '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) }];
 urls.push(page('/', `Free Mock Tests: SSC, Railway, Bank, GATE, JE & B.Tech | ${BRAND}`,
-  'Free online mock tests with explanations for SSC, RRB, Banking, GATE, SSC JE, ITI and B.Tech. Daily quiz, Hindi support, lab viva, ATS resume and job prep.', homeBody, homeLd));
+  'Free online mock tests with explanations for SSC, RRB, Banking, GATE, SSC JE, ITI and B.Tech. Daily quiz, Hindi support, lab viva, ATS resume and job prep.', homeBody + '<p><a href="/hi">हिंदी में देखें</a></p>', homeLd, { en: '/', hi: '/hi' }));
 
 /* ---------- fixed pages ---------- */
 const fixed = [
@@ -109,7 +119,7 @@ for (const e of exams) {
   const d = clip(`Free ${e.title} mock test ${YEAR}: ${e.description || ''} Topic-wise practice, full tests, explanations, easy to tough levels.`, 158);
   urls.push(page('/e/' + e.id, t, d, `<h1>${esc(e.title)}: free mock tests and syllabus-wise practice</h1><p>${esc(e.description || '')}</p>${e.pattern ? `<p><b>Pattern:</b> ${esc(e.pattern)}</p>` : ''}<p>Open a section to practise its topics or take a timed test with answers and explanations.</p>`,
     [ORG, crumbs([['Home', '/'], ['Exams', '/exams'], [e.title, '/e/' + e.id]]), { '@type': 'Course', name: `${e.title} preparation`, description: d, provider: { '@id': ORG['@id'] }, isAccessibleForFree: true, inLanguage: 'en-IN',
-      offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT1H' } }]));
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT1H' } }], HI_EX[e.id] ? { en: '/e/' + e.id, hi: '/hi/e/' + e.id } : null));
 }
 /* ---------- ready-made tests ---------- */
 for (const t of tests) {
@@ -120,6 +130,7 @@ for (const t of tests) {
 const isLab = (s) => /^L[A-Z]{2}$/.test(s.id);
 for (const s of live) {
   const kw = await rpc('subject_keywords', { p_subject: s.id }).catch(() => ({}));
+  const smp = await rpc('unit_samples', { p_subject: s.id }).catch(() => ({}));
   const units = (s.units || []).filter((u) => (u.count || 0) >= 18);
   const sp = '/p/' + s.id.toLowerCase();
   const st = isLab(s) ? `${s.name}: Viva Questions & MCQ Test with Answers` : `${s.name} MCQ Online Test with Answers (Free)`;
@@ -128,18 +139,42 @@ for (const s of live) {
   const sc = { '@type': 'Course', name: s.name, description: sd, provider: { '@id': ORG['@id'] }, isAccessibleForFree: true, inLanguage: 'en-IN', educationalLevel: isLab(s) ? 'Undergraduate' : 'Undergraduate, competitive exams',
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR', category: 'Free' }, hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT2H' },
     syllabusSections: units.map((u) => ({ '@type': 'Syllabus', name: `Unit ${u.unit}: ${u.name}` })) };
-  urls.push(page(sp, st, sd, sb, [ORG, crumbs([['Home', '/'], ['Practice', '/practice'], [s.name, sp]]), sc]));
+  urls.push(page(sp, st, sd, sb, [ORG, crumbs([['Home', '/'], ['Practice', '/practice'], [s.name, sp]]), sc], HI_SUB[s.id] ? { en: sp, hi: '/hi' + sp } : null));
   if (units.length) { mkdirSync(join(ROOT, sp.slice(1)), { recursive: true }); writeFileSync(join(ROOT, sp.slice(1), 'index.html'), readFileSync(join(ROOT, sp.slice(1) + '.html'))); }
   for (const u of units) {
     const tops = (u.topics || []).filter((t) => (t.count || 0) >= 10);
     const words = [...new Set(tops.flatMap((t) => (kw[u.unit + '|' + t.id] || []).slice(0, 6)))].slice(0, 18);
     const ut = `${u.name} ${isLab(s) ? 'Viva Questions & MCQ' : 'MCQ Questions & Answers'} – ${s.name}`;
     const ud = clip(`${round(u.count)} ${u.name} questions with explanations (${s.name}). Topics: ${tops.map((t) => t.name).join(', ')}. Take a free test now.`, 158);
-    const ub = `<h1>${esc(u.name)}: ${isLab(s) ? 'viva questions and MCQs' : 'MCQ questions with answers'}</h1><p>${esc(s.name)}, Unit ${u.unit}. ${esc(ud)}</p><h2>Topics</h2><ul>${tops.map((t) => `<li><a href="${sp}/${u.unit}/${t.id}">${esc(t.name)}</a>${(kw[u.unit + '|' + t.id] || []).length ? ': ' + esc((kw[u.unit + '|' + t.id] || []).slice(0, 8).join(', ')) : ''}</li>`).join('')}</ul>${words.length ? `<p><b>Key terms:</b> ${esc(words.join(', '))}</p>` : ''}<p><a href="${sp}">All units of ${esc(s.name)}</a></p>`;
-    urls.push(page(`${sp}/${u.unit}`, ut, ud, ub, [ORG, crumbs([['Home', '/'], ['Practice', '/practice'], [s.name, sp], [`Unit ${u.unit}`, `${sp}/${u.unit}`]])]));
+    const ub = `<h1>${esc(u.name)}: ${isLab(s) ? 'viva questions and MCQs' : 'MCQ questions with answers'}</h1><p>${esc(s.name)}, Unit ${u.unit}. ${esc(ud)}</p><h2>Topics</h2><ul>${tops.map((t) => `<li><a href="${sp}/${u.unit}/${t.id}">${esc(t.name)}</a>${(kw[u.unit + '|' + t.id] || []).length ? ': ' + esc((kw[u.unit + '|' + t.id] || []).slice(0, 8).join(', ')) : ''}</li>`).join('')}</ul>${words.length ? `<p><b>Key terms:</b> ${esc(words.join(', '))}</p>` : ''}${(smp[u.unit] || []).length ? `<h2>Sample questions with answers</h2><ol>${smp[u.unit].map((x) => `<li><p>${esc(x.q)}</p><p>Options: ${x.o.map((o, k) => 'ABCD'[k] + ') ' + esc(o)).join(' &nbsp; ')}</p><p><b>Answer:</b> ${'ABCD'[x.a]}) ${esc(x.o[x.a])}${x.e ? '. ' + esc(x.e) : ''}</p></li>`).join('')}</ol><p><a href="${sp}/${u.unit}?go=1">Take a free ${esc(u.name)} test</a></p>` : ''}<p><a href="${sp}">All units of ${esc(s.name)}</a></p>`;
+    const quiz = (smp[u.unit] || []).length ? [{ '@type': 'Quiz', name: `${u.name} sample questions`, about: { '@type': 'Thing', name: u.name }, educationalAlignment: { '@type': 'AlignmentObject', alignmentType: 'educationalSubject', targetName: s.name },
+      hasPart: smp[u.unit].map((x) => ({ '@type': 'Question', eduQuestionType: 'Multiple choice', text: x.q, suggestedAnswer: x.o.filter((o, k) => k !== x.a).map((o) => ({ '@type': 'Answer', text: o })), acceptedAnswer: { '@type': 'Answer', text: x.o[x.a] } })) }] : [];
+    urls.push(page(`${sp}/${u.unit}`, ut, ud, ub, [ORG, crumbs([['Home', '/'], ['Practice', '/practice'], [s.name, sp], [`Unit ${u.unit}`, `${sp}/${u.unit}`]])].concat(quiz)));
   }
 }
 
+
+/* ---------- Hindi pages (own addresses, paired with English by hreflang) ---------- */
+urls.push(page('/hi', 'फ्री मॉक टेस्ट हिंदी में: SSC, रेलवे, बैंक, पुलिस, GATE | VKV Sir',
+  'SSC, रेलवे, बैंक, पुलिस, राज्य PSC, GATE, JE, ITI के फ्री ऑनलाइन मॉक टेस्ट और प्रैक्टिस, हल और व्याख्या सहित। रोज़ का क्विज़, हिंदी में प्रश्न।',
+  `<h1>हिंदी में फ्री मॉक टेस्ट और ऑनलाइन प्रैक्टिस</h1><p>VKV Sir Test Lab पर SSC, रेलवे, बैंक, पुलिस, राज्य PSC, GATE, JE, ITI और B.Tech परीक्षाओं की मुफ़्त तैयारी करें। हर प्रश्न का उत्तर और व्याख्या मिलती है, और प्रश्न हिंदी में भी पढ़ सकते हैं।</p>
+<h2>परीक्षाएँ</h2><ul>${exams.filter((e) => HI_EX[e.id]).map((e) => `<li><a href="/hi/e/${e.id}">${HI_EX[e.id]} मॉक टेस्ट</a></li>`).join('')}</ul>
+<h2>विषय</h2><ul>${live.filter((x) => HI_SUB[x.id]).map((x) => `<li><a href="/hi/p/${x.id.toLowerCase()}">${HI_SUB[x.id]} ऑनलाइन टेस्ट</a></li>`).join('')}</ul>
+<p><a href="/">English version</a></p>`, [ORG, homeLd[1]], { en: '/', hi: '/hi' }));
+for (const e of exams.filter((x) => HI_EX[x.id])) {
+  const n = HI_EX[e.id];
+  urls.push(page('/hi/e/' + e.id, `${n} मॉक टेस्ट ${YEAR} फ्री (हिंदी में)`, clip(`${n} फ्री मॉक टेस्ट ${YEAR}: सिलेबस के अनुसार टॉपिक-वाइज़ प्रैक्टिस और पूरे टेस्ट, ${HI_TAIL}`, 158),
+    `<h1>${n} मॉक टेस्ट ${YEAR}: फ्री ऑनलाइन प्रैक्टिस</h1><p>${n} की पूरी तैयारी: हर सेक्शन के टॉपिक, टाइम वाले टेस्ट, उत्तर और व्याख्या। ${HI_TAIL}</p><p><a href="/e/${e.id}">English: ${esc(e.title)}</a></p>`,
+    [ORG, crumbs([['होम', '/hi'], [n, '/hi/e/' + e.id]])], { en: '/e/' + e.id, hi: '/hi/e/' + e.id }));
+}
+for (const x of live.filter((y) => HI_SUB[y.id])) {
+  const n = HI_SUB[x.id], sp = '/p/' + x.id.toLowerCase();
+  urls.push(page('/hi' + sp, `${n} ऑनलाइन टेस्ट और प्रश्न उत्तर (फ्री)`, clip(`${n} के ${round(x.count)} प्रश्न, यूनिट और टॉपिक के अनुसार। SSC, रेलवे, बैंक और पुलिस परीक्षाओं के लिए ${HI_TAIL}`, 158),
+    `<h1>${n}: ऑनलाइन टेस्ट और प्रश्न उत्तर</h1><ul>${(x.units || []).filter((u) => (u.count || 0) >= 18).map((u) => `<li><a href="${sp}/${u.unit}">${esc(u.name)}</a></li>`).join('')}</ul><p><a href="${sp}">English version</a></p>`,
+    [ORG, crumbs([['होम', '/hi'], [n, '/hi' + sp]])], { en: sp, hi: '/hi' + sp }));
+}
+
+writeFileSync(join(ROOT, 'hi', 'index.html'), readFileSync(join(ROOT, 'hi.html')));
 writeFileSync(join(ROOT, '404.html'), readFileSync(join(ROOT, 'index.html'), 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 const prio = (u) => u === '/' ? '1.0' : /^\/(exams|practice|test)$/.test(u) ? '0.9' : /^\/(e|p)\/[^/]+$/.test(u) ? '0.8' : '0.6';
