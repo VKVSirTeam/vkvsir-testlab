@@ -2,7 +2,7 @@
 - Removes the separate ⏮/⏭ line. Instead, the series list marks the current video with ▶ … 👈 you are here.
 - Adds the series' own playlist link to the series header line.
 - Adds a short "More free courses" block (the other playlists) just above the brand block.
-  python youtube/fix_layout.py ae|ws|hev|all
+  python youtube/fix_layout.py ae|ws|hev|md|all
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,12 +16,12 @@ COURSES = {
  'md': ('Machine Drawing', 'PLSJZETVyEssmTDDNU98ylH6VYM7JURI8D', '📐'),
  'pdl': ('Product Development & Launching', 'PLSJZETVyEssmsmsqELbp_uVeav1sEloTb', '💡'),
 }
-SERIES_HEAD = {'ae': '🚗 Automobile Engineering Full Course by VKV Sir', 'ws': '🛠️ Workshop Practice series by VKV Sir', 'hev': '⚡ Hybrid & Electric Vehicles course by VKV Sir'}
+SERIES_HEAD = {'ae': '🚗 Automobile Engineering Full Course by VKV Sir', 'ws': '🛠️ Workshop Practice series by VKV Sir', 'hev': '⚡ Hybrid & Electric Vehicles course by VKV Sir', 'md': '📐 Machine Drawing & AutoCAD series by VKV Sir'}
 
 def ids_of(f): return [v['id'] for v in json.load(open(os.path.join(HERE, f), encoding='utf-8'))]
 GROUPS = {
  'ae': ids_of('ae_batch3.json') + 'SScGrICJorU THeRzzkcors BMuf1vBN8WU s5zSFQzOIIk 3ycmBBXG3WE tpDPlVveAYo -s1YiicC_9o pu86SRaehME Tn32XSCqu4A vQ0uIKxgsf0 _R3-A3f-FZ8 FAglO5XxUq4 FnY0j5ZeB60 xfCl06kjWMM 8XHTFEK5C6g JuqK4yOF2CY -IjdrYlalfU ouIAl0uhczE'.split(),
- 'ws': ids_of('ws_batch.json'), 'hev': ids_of('hev_batch.json'),
+ 'ws': ids_of('ws_batch.json'), 'hev': ids_of('hev_batch.json'), 'md': ids_of('md_batch.json'),
 }
 
 def more_block(own):

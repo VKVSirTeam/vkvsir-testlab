@@ -52,3 +52,5 @@ Next: the other playlists (Workshop/MPWS, Hybrid & Electric Vehicles, others). L
 - Workshop (15) and HEV (18): pending. The daily API quota ran out after the caption downloads (about 200 units each).
   Resume after the quota reset (midnight Pacific time, about 1:30 pm IST): `python youtube/fix_layout.py ws` then `python youtube/fix_layout.py hev`
 Then the next groups: Machine Drawing (10), AutoCAD (4), Product Development & Launching (19), Projects/Seminars (16), Creativity (5).
+
+- 2026-11-29: layout fix applied to Workshop (15) + HEV (18). Machine Drawing & AutoCAD (11) done via gen_md.py + fix_layout.py md. Next: Product Development & Launching (19), Projects/Seminars (16), Creativity (5).
