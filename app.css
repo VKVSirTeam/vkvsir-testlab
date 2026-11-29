@@ -2123,3 +2123,4 @@ body.has-selbar .hub{padding-bottom:84px}
 :root[data-theme="dark"] .ec-h{background:hsl(var(--h) 35% 18%)}
 :root[data-theme="dark"] .ec-i{background:#0F1730}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ec-h{background:hsl(var(--h) 35% 18%)}:root:not([data-theme="light"]) .ec-i{background:#0F1730}}
+.seo{max-width:900px;margin:0 auto;padding:16px;line-height:1.6}.seo h1{font-size:1.6rem}.seo ul{columns:2 260px}.seo-nav{margin-top:20px;font-size:.9rem}
