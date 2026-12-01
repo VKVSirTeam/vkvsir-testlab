@@ -154,7 +154,7 @@
   function track(ev, meta) {
     var p = location.pathname + (location.search || '');
     if (ev === 'view') { if (p === lastTrack) return; lastTrack = p; }
-    meta = meta || {}; if (!meta.dev) meta.dev = (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? '📱 Mobile' : '💻 Desktop');
+    meta = meta || {}; if (navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit/i.test(navigator.userAgent)) meta.bot = '1'; if (!meta.dev) meta.dev = (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? '📱 Mobile' : '💻 Desktop');
     var ref = ''; try { ref = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? new URL(document.referrer).hostname : ''; } catch (e) {}
     try { sb.rpc('track_event', { p_vid: VID, p_ev: ev, p_path: p, p_ref: ref || null, p_meta: meta }).then(function () {}, function () {}); } catch (e) {}
   }
@@ -3778,8 +3778,10 @@
         box.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; load(); }; });
         rpc('admin_visitor_log', { p_days: days }).then(function (lg) {
           var s = lg.stats || {}, rr = lg.rows || [], el = box.querySelector('#vlog'); if (!el) return;
-          el.innerHTML = '<h3 style="margin:0">Every visitor (signed in or not), last ' + days + ' days</h3>' +
-            '<div class="adm-stats">' + [['Visitors (devices)', s.visitors], ['Later signed in', s.signed_in], ['Page views', s.views], ['Practice / test starts', s.starts], ['Saw sign-in prompt', s.gates]].map(function (x) { return '<div class="card"><b>' + (x[1] || 0) + '</b><span class="small muted">' + x[0] + '</span></div>'; }).join('') + '</div>' +
+          el.innerHTML = '<h3 style="margin:0">Real visitors (signed in or not), last ' + days + ' days</h3><p class="small muted">Search-engine robots and your own admin devices are counted separately and not listed below.</p>' +
+            '<div class="adm-stats">' + [['Real visitors', s.visitors], ['Robots (search engines)', s.robots], ['Admin devices (you)', s.admins]].map(function (x) { return '<div class="card"><b>' + fmtNum(x[1] || 0) + '</b><span class="small muted">' + x[0] + '</span></div>'; }).join('') + '</div>' +
+            ((lg.daily || []).length ? '<div class="vd-wrap"><table class="vd-t"><thead><tr><th>Day</th><th>Real</th><th>Robots</th><th>Admin</th></tr></thead><tbody>' + lg.daily.map(function (d) { return '<tr><td>' + esc(d.d) + '</td><td><b>' + d.real + '</b></td><td class="muted">' + d.robot + '</td><td class="muted">' + d.admin + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+            '<div class="adm-stats">' + [['Real visitors (devices)', s.visitors], ['Later signed in', s.signed_in], ['Page views', s.views], ['Practice / test starts', s.starts], ['Saw sign-in prompt', s.gates]].map(function (x) { return '<div class="card"><b>' + (x[1] || 0) + '</b><span class="small muted">' + x[0] + '</span></div>'; }).join('') + '</div>' +
             '<div class="vis-l">' + rr.slice(0, 120).map(function (v) {
               return '<div class="card vis"><div class="spread"><b>' + (v.user ? '👤 ' + esc(v.user) : 'Visitor · ' + esc(String(v.vid).slice(0, 8))) + '</b><span class="small muted">' + esc(fmtDate(v.last)) + '</span></div>' +
                 '<div class="vis-k"><span>👁 ' + v.views + ' views</span><span>▶ ' + v.starts + ' starts</span>' + (v.gate ? '<span>🔐 saw sign-in</span>' : '') + (v.device ? '<span>' + esc(v.device) + '</span>' : '') + '</div>' +
